@@ -223,6 +223,7 @@ namespace PolyQuest.Tests
                 bool inAttack = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
                 if (inAttack && !wasInAttack)
                     ++swings;
+
                 wasInAttack = inAttack;
                 if (waited >= 15f)
                 {
@@ -240,25 +241,72 @@ namespace PolyQuest.Tests
             Assert.That(combatExits, Is.EqualTo(1));
         }
 
-        /*---------------------------------------------------------------------------------------------------------------------------------------------
-        | --- AfterAKill_TargetsTheNearestEnemyInRange: After a kill, the Player automatically targets the nearest enemy within auto-attack range --- |
-        ---------------------------------------------------------------------------------------------------------------------------------------------*/
+        /*---------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- AfterAKill_CombatEnds_AndNoOtherEnemyIsTargeted: When the target dies, combat ends once and the Player doesn't pick another enemy, even one in reach --- |
+        ---------------------------------------------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Category("ClickModel")]
-        [Description("After a kill, the Player automatically targets the nearest enemy within auto-attack range.")]
-        public IEnumerator AfterAKill_TargetsTheNearestEnemyInRange()
+        [Description("When the target dies, combat ends once and the Player doesn't pick another enemy, even one in reach.")]
+        public IEnumerator AfterAKill_CombatEnds_AndNoOtherEnemyIsTargeted()
         {
             yield return null;
             HealthComponent first = Bandit("First", new Vector3(0f, 0f, 1.5f));
-            HealthComponent next = Bandit("Next", new Vector3(2.5f, 0f, 0f));
+            Bandit("Next", new Vector3(2.5f, 0f, 0f));
             yield return null;
+            int combatExits = 0;
+            m_rig.Health.OnCombatExited += () => ++combatExits;
             Combat.SetTarget(first.gameObject);
 
             first.TakeDamage(m_rig.Player, 10000f);
             yield return null;
             yield return null;
 
-            Assert.That(Combat.Target, Is.SameAs(next.gameObject));
+            Assert.That(Combat.Target, Is.Null);
+            Assert.That(combatExits, Is.EqualTo(1));
+        }
+
+        /*------------------------------------------------------------------------------------------------------------
+        | --- TargetDestroyed_EndsCombat: A target destroyed mid-fight (despawned or unloaded) ends combat once --- |
+        ------------------------------------------------------------------------------------------------------------*/
+        [UnityTest]
+        [Description("A target destroyed mid-fight (despawned or unloaded) ends combat once.")]
+        public IEnumerator TargetDestroyed_EndsCombat()
+        {
+            yield return null;
+            HealthComponent bandit = Bandit("Bandit", new Vector3(0f, 0f, 1.5f));
+            yield return null;
+            int combatExits = 0;
+            m_rig.Health.OnCombatExited += () => ++combatExits;
+            Combat.SetTarget(bandit.gameObject);
+
+            Object.Destroy(bandit.gameObject);
+            yield return null;
+            yield return null;
+
+            Assert.That(combatExits, Is.EqualTo(1));
+        }
+
+        /*----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- CheckingAnotherEnemy_DoesNotChangeWhatCombatWatches: Checking whether another enemy can be attacked (as hovering it does) doesn't stop combat from ending when the real target dies --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [UnityTest]
+        [Description("Checking whether another enemy can be attacked (as hovering it does) doesn't stop combat from ending when the real target dies.")]
+        public IEnumerator CheckingAnotherEnemy_DoesNotChangeWhatCombatWatches()
+        {
+            yield return null;
+            HealthComponent target = Bandit("Target", new Vector3(0f, 0f, 1.5f));
+            HealthComponent hovered = Bandit("Hovered", new Vector3(2.5f, 0f, 0f));
+            yield return null;
+            int combatExits = 0;
+            m_rig.Health.OnCombatExited += () => ++combatExits;
+            Combat.SetTarget(target.gameObject);
+
+            Combat.CanAttack(hovered.gameObject);
+            target.TakeDamage(m_rig.Player, 10000f);
+            yield return null;
+            yield return null;
+
+            Assert.That(Combat.Target, Is.Null);
+            Assert.That(combatExits, Is.EqualTo(1));
         }
 
 
@@ -414,7 +462,8 @@ namespace PolyQuest.Tests
             SaveManager.Instance.Save();
 
             m_rig.SpawnPlayer();
-            SaveManager.Instance.Load();                    // restored before Start, as when a scene loads
+            SaveManager.Instance.Load();        // restored before Start, as when a scene loads
+
             Assert.That(Mana.CurrentMana, Is.LessThan(m_rig.Stats.GetMana()), "fixture: the save must hold spent mana");
             yield return new WaitForSeconds(2f);
 

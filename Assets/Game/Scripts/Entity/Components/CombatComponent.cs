@@ -35,7 +35,6 @@ namespace PolyQuest.Components
         [SerializeField] private Transform m_leftHand;
         [SerializeField] private Transform m_rightHand;
         [SerializeField] private float m_attackCooldown = 1.0f;
-        [SerializeField] private float m_autoAttackRange = 5.0f;
         [SerializeField] private LayerMask m_targetLayers;
 
         private float m_timeSinceLastAttack = Mathf.Infinity;
@@ -51,6 +50,7 @@ namespace PolyQuest.Components
         private GameObject m_target;
         private HealthComponent m_targetHealth;
         private Transform m_targetTransform;
+        private bool m_hasTarget;               // stays true after the target is destroyed, so Update can still end combat
 
         private static readonly int kAttack = Animator.StringToHash("Attack");
         private static readonly int kStopAttacking = Animator.StringToHash("StopAttacking");
@@ -137,14 +137,14 @@ namespace PolyQuest.Components
         {
             m_timeSinceLastAttack += Time.deltaTime;
 
-            if (m_healthComponent.IsDead || m_target == null)
+            if (m_healthComponent.IsDead || !m_hasTarget)
                 return;
 
+            // The target died or was destroyed: combat ends, and no other enemy is picked
             if (!IsTargetValid())
             {
-                AcquireNewTarget();
-                if (m_target == null)
-                    return;
+                Cancel();
+                return;
             }
 
             HandleCombatMovement();
@@ -177,18 +177,6 @@ namespace PolyQuest.Components
             return m_targetHealth != null && !m_targetHealth.IsDead;
         }
 
-        /*--------------------------------------------------------------
-        | --- AcquireNewTarget: Find and Set a New Target in Range --- |
-        --------------------------------------------------------------*/
-        private void AcquireNewTarget()
-        {
-            m_target = FindNearestTargetInRange();
-            if (m_target != null)
-            {
-                SetTarget(m_target);
-            }
-        }
-
         /*---------------------------------------------------------
         | --- CanAttack: Checks if the Target can be Attacked --- |
         ---------------------------------------------------------*/
@@ -211,8 +199,9 @@ namespace PolyQuest.Components
             if (m_movementComponent.CanMoveTo(target.transform.position) == false)
                 return false;
 
-            m_targetHealth = target.GetComponent<HealthComponent>();
-            return IsTargetValid();
+            // Only checks: the current target's health stays the one combat is watching
+            HealthComponent health = target.GetComponent<HealthComponent>();
+            return health != null && !health.IsDead;
         }
 
         /*--------------------------------------------------------------------
@@ -236,22 +225,33 @@ namespace PolyQuest.Components
         public void SetTarget(GameObject target)
         {
             m_actionManager.StartAction(this);
+
+            bool wasInCombat = m_hasTarget;
             m_target = target;
             m_targetTransform = target.transform;
             m_targetHealth = target.GetComponent<HealthComponent>();
-            m_healthComponent.NotifyCombatEntered();
-            
+            m_hasTarget = true;
+
+            // The AI re-sets its target every tick; combat is entered once
+            if (!wasInCombat)
+            {
+                m_healthComponent.NotifyCombatEntered();
+            }
         }
 
-        /*-------------------------------------------
-        | --- Cancel: Clear the Target and Stop --- |
-        -------------------------------------------*/
+        /*-------------------------------------------------------------------------------
+        | --- Cancel: Clear the Target and Stop; combat is exited once, if it began --- |
+        -------------------------------------------------------------------------------*/
         public void Cancel()
         {
+            if (!m_hasTarget)
+                return;
+
             StopAttack();
             m_target = null;
             m_targetTransform = null;
             m_targetHealth = null;
+            m_hasTarget = false;
             m_healthComponent.NotifyCombatExited();
         }
 
@@ -364,44 +364,6 @@ namespace PolyQuest.Components
             {
                 Debug.Log($"The Player attacked {m_target.name} for {damage} damage.");
             }
-        }
-
-        /*----------------------------------------------------------------------------
-        | --- FindNearestTargetInRange: Locate Nearest Target within Auto-Attack --- |
-        ----------------------------------------------------------------------------*/
-        private GameObject FindNearestTargetInRange()
-        {
-            GameObject nearest = null;
-            float nearestDistance = Mathf.Infinity;
-            Vector3 position = transform.position;
-
-            Collider[] colliders = Physics.OverlapSphere(position, m_autoAttackRange, m_targetLayers);
-            FactionComponent myFaction = GetComponent<FactionComponent>();
-
-            foreach (var collider in colliders)
-            {
-                if (collider.gameObject == gameObject)
-                    continue;
-
-                if (!collider.TryGetComponent<HealthComponent>(out var health) || health.IsDead)
-                    continue;
-
-                // Check faction compatibility
-                if (myFaction != null && collider.TryGetComponent<FactionComponent>(out var targetFaction))
-                {
-                    if (!myFaction.IsHostileTo(targetFaction))
-                        continue;
-                }
-
-                float distance = Vector3.Distance(position, collider.transform.position);
-                if (distance < nearestDistance)
-                {
-                    nearest = collider.gameObject;
-                    nearestDistance = distance;
-                }
-            }
-
-            return nearest;
         }
 
         /*--------------------------------------------------------------

@@ -71,7 +71,7 @@ namespace PolyQuest.AI
 
                 if (ai != null && ai != m_owner)
                 {
-                    ai.Aggrevate(m_owner.Target);
+                    ai.Aggravate(m_owner.Target);
                 }
             }
         }

@@ -2286,6 +2286,7 @@ GameObject:
   - component: {fileID: 3135348103477593557}
   - component: {fileID: 59508528082835091}
   - component: {fileID: -5110801716450535687}
+  - component: {fileID: 6100439829115170329}
   - component: {fileID: -4861948880778647468}
   - component: {fileID: -1288082674854922147}
   - component: {fileID: 6733590940019145888}
@@ -2434,7 +2435,18 @@ MonoBehaviour:
   m_patrolPath: {fileID: 0}
   m_waypointTolerance: 1
   m_waypointDwellTime: 3
-  m_patrolSpeedFraction: 0.2
+--- !u!114 &6100439829115170329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8021006436726947137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8df14cf2258df784ea425b7c72310ba8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PolyQuest.Game::PolyQuest.AI.AIStateMachine
 --- !u!114 &-4861948880778647468
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2460,6 +2472,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fac8fe8e104a204c8788f4f28b31b6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_walkSpeedFraction: 0.5
 --- !u!114 &6733590940019145888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2477,7 +2490,6 @@ MonoBehaviour:
   m_leftHand: {fileID: 1097032955778179754}
   m_rightHand: {fileID: 7852609562802111673}
   m_attackCooldown: 1.2
-  m_autoAttackRange: 5
   m_targetLayers:
     serializedVersion: 2
     m_Bits: 1088

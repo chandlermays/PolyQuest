@@ -1,4 +1,4 @@
-/*---------------------------
+ï»¿/*---------------------------
 | File: AIController.cs
 | Author: Chandler Mays
 ----------------------------*/
@@ -18,9 +18,10 @@ namespace PolyQuest.AI
      * Responsibilities:                                                                             *
      *      - Bootstraps and drives the AIStateMachine.                                              *
      *      - Exposes tuning parameters and cached component references to AI states.                *
-     *      - Provides Aggrevate() so nearby enemies can alert this agent.                           *
-     *      - Supports a Reset() path for scene reload / respawn systems.                            *
+     *      - Provides Aggravate() so nearby enemies can alert this agent.                           *
+     *      - Supports a ReturnHome() path for scene reload / respawn systems.                       *
      * --------------------------------------------------------------------------------------------- */
+    [RequireComponent(typeof(AIStateMachine))]
     public class AIController : MonoBehaviour
     {
         [SerializeField] private EnemyTracker m_enemyTracker;
@@ -109,7 +110,7 @@ namespace PolyQuest.AI
             if (Health.IsDead)
                 return;
 
-            Health.OnHit += Aggrevate;
+            Health.OnHit += Aggravate;
 
             if (Dropper != null)
             {
@@ -122,7 +123,7 @@ namespace PolyQuest.AI
         ---------------------------------------------------------------------------*/
         private void OnDisable()
         {
-            Health.OnHit -= Aggrevate;
+            Health.OnHit -= Aggravate;
 
             if (Dropper != null)
             {
@@ -162,17 +163,17 @@ namespace PolyQuest.AI
         }
 
         /*-----------------------------------------------------------------------
-        | --- Aggrevate: Alert this agent — resets the aggro cooldown timer --- |
+        | --- Aggravate: Alert this agent ï¿½ resets the aggro cooldown timer --- |
         -----------------------------------------------------------------------*/
-        public void Aggrevate()
+        public void Aggravate()
         {
-            Aggrevate(null);
+            Aggravate(null);
         }
 
         /*-----------------------------------------------------------------------------------
-        | --- Aggrevate: Alert this agent and optionally force the instigator as target --- |
+        | --- Aggravate: Alert this agent and optionally force the instigator as target --- |
         -----------------------------------------------------------------------------------*/
-        public void Aggrevate(GameObject instigator)
+        public void Aggravate(GameObject instigator)
         {
             TimeSinceAggrevated = 0f;
 
@@ -183,10 +184,10 @@ namespace PolyQuest.AI
             }
         }
 
-        /*--------------------------------------------------------------------
-        | --- Reset: Warp back to original position and clear all timers --- |
-        --------------------------------------------------------------------*/
-        public void Reset()
+        /*-------------------------------------------------------------------------
+        | --- ReturnHome: Warp back to original position and clear all timers --- |
+        -------------------------------------------------------------------------*/
+        public void ReturnHome()
         {
             GetComponent<NavMeshAgent>().Warp(HomePosition);
             Combat.Cancel();
