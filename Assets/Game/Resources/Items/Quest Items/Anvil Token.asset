@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e865b2bec087afb4d9afb473541887b3, type: 3}
-  m_Name: Honorary Token
+  m_Name: Anvil Token
   m_EditorClassIdentifier: Assembly-CSharp::PolyQuest.Inventories.QuestItem
   m_itemID: 43e4a99d-4f9c-4458-be95-6cead206501e
-  m_itemName: Honorary Token
+  m_itemName: Anvil Token
   m_itemDescription: 'A simple token stamped with an anvil.
 
     It seems to carry
@@ -23,5 +23,6 @@ MonoBehaviour:
   m_isStackable: 1
   m_category: 5
   m_itemPrice: 3
+  m_isSellable: 1
   m_quest: {fileID: 0}
   m_objective: {fileID: 0}

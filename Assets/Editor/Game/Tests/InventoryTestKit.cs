@@ -86,7 +86,9 @@ namespace PolyQuest.Tests
         private static void DeleteTestSaveFiles()
         {
             foreach (string path in Directory.GetFiles(Application.persistentDataPath, kTestSaveName + "*"))
+            {
                 File.Delete(path);
+            }
         }
 
         /*------------------------------------------------------------
@@ -153,6 +155,23 @@ namespace PolyQuest.Tests
             typeof(QuestObjective).GetField("m_completeWhen", kField).SetValue(objective, completeWhen ?? new Conjunction());
             typeof(QuestObjective).GetField("m_isTurnIn", kField).SetValue(objective, isTurnIn);
             typeof(QuestObjective).GetField("m_alsoCompletes", kField).SetValue(objective, alsoCompletes.ToList());
+        }
+
+        /*----------------------------------------------------------------------------------------
+        | --- ConfigureTakesItems: Sets the items a turn-in objective takes from the player --- |
+        ----------------------------------------------------------------------------------------*/
+        public static void ConfigureTakesItems(QuestObjective objective, params (InventoryItem item, int quantity)[] items)
+        {
+            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(objective);
+            UnityEditor.SerializedProperty list = so.FindProperty("m_takesItems");
+            list.arraySize = items.Length;
+            for (int i = 0; i < items.Length; ++i)
+            {
+                UnityEditor.SerializedProperty taken = list.GetArrayElementAtIndex(i);
+                taken.FindPropertyRelative("m_item").objectReferenceValue = items[i].item;
+                taken.FindPropertyRelative("m_quantity").intValue = items[i].quantity;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /*------------------------------------------------------------------------
@@ -222,7 +241,9 @@ namespace PolyQuest.Tests
             for (int i = m_created.Count - 1; i >= 0; --i)
             {
                 if (m_created[i] != null)
+                {
                     Object.DestroyImmediate(m_created[i]);
+                }
             }
             m_created.Clear();
 
@@ -232,9 +253,13 @@ namespace PolyQuest.Tests
                 DeleteTestSaveFiles();
 
                 if (m_hadSaveKey)
+                {
                     PlayerPrefs.SetString(kCurrentSaveKey, m_previousSaveName);
+                }
                 else
+                {
                     PlayerPrefs.DeleteKey(kCurrentSaveKey);
+                }
 
                 m_savesIsolated = false;
             }

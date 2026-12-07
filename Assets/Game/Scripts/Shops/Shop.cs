@@ -247,7 +247,7 @@ namespace PolyQuest.Shops
                 m_purchase[item] = 0;
             }
 
-            int maxAllowed = m_isBuyingMode ? m_currentStock[item] : GetQuantityFromInventory(item);
+            int maxAllowed = m_isBuyingMode ? m_currentStock[item] : item.IsSellable ? GetQuantityFromInventory(item) : 0;
 
             m_purchase[item] = Mathf.Clamp(m_purchase[item] + quantity, 0, maxAllowed);
 
@@ -384,7 +384,8 @@ namespace PolyQuest.Shops
                 int price = GetPrice(entry);
                 int stock = GetStock(entry);
 
-                if (!m_isBuyingMode && stock <= 0)
+                // A shop never buys what the player has none of, or an item marked not sellable
+                if (!m_isBuyingMode && (stock <= 0 || !entry.Item.IsSellable))
                     continue;
 
                 m_purchase.TryGetValue(entry.Item, out int quantityInPurchase);

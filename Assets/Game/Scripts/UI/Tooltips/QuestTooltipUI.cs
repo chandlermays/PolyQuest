@@ -44,7 +44,7 @@ namespace PolyQuest.UI.Tooltip
         {
             Quest quest = status.Quest;
             m_title.text = quest.Title;
-            
+
             foreach (Transform item in m_objectives)
             {
                 Destroy(item.gameObject);
@@ -70,7 +70,8 @@ namespace PolyQuest.UI.Tooltip
         {
             string rewardText = "";
 
-            foreach (Quest.Reward reward in quest.Rewards)
+            // A hidden reward stays off the list; the tooltip only shows quests not yet received
+            foreach (Quest.Reward reward in quest.VisibleRewards)
             {
                 if (rewardText != "")
                 {

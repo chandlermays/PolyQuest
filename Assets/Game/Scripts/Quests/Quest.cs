@@ -3,6 +3,7 @@
 | Author: Chandler Mays
 ----------------------------*/
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 //---------------------------------
 using PolyQuest.Inventories;
@@ -15,6 +16,7 @@ namespace PolyQuest.Quests
      *                                                                                             *
      * Responsibilities:                                                                           *
      *      - Stores a list of objectives and rewards for the quest.                               *
+     *      - Lists the rewards the player may see before receiving them (Visible Rewards).        *
      *      - Provides access to quest data such as title, objectives, and rewards.                *
      *      - Supports objective lookup and validation by identifier.                              *
      *      - Handles initialization of internal data structures on enable.                        *
@@ -34,9 +36,12 @@ namespace PolyQuest.Quests
         {
             [SerializeField] private InventoryItem m_item;
             [Min(1)][SerializeField] private int m_amount;
+            [Tooltip("Left out of the quest's reward list until the player receives it (a surprise or a story reveal).")]
+            [SerializeField] private bool m_isHiddenUntilReceived = false;
 
             public InventoryItem Item => m_item;
             public int Amount => m_amount;
+            public bool IsHiddenUntilReceived => m_isHiddenUntilReceived;
         }
 
         public string Title                                     =>      name;
@@ -44,7 +49,7 @@ namespace PolyQuest.Quests
         public IReadOnlyList<QuestObjective> Objectives         =>      m_objectives;
         public int ObjectiveCount                               =>      m_objectives.Count;
         public List<Reward> Rewards                             =>      m_rewards;
-
+        public IEnumerable<Reward> VisibleRewards               =>      m_rewards.Where(r => r != null && r.Item != null && !r.IsHiddenUntilReceived);
         public bool HasObjective(QuestObjective objective)      =>      m_objectives.Contains(objective);
 
         /*---------------------------------------------------------------------------

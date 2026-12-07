@@ -17,7 +17,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9dfe1329cf7e3924db9f84a89eae3b3a, type: 2}
   - {fileID: 11400000, guid: af44e699d05cced44837ce8920edacb7, type: 2}
   m_rewards:
-  - m_item: {fileID: 11400000, guid: 5701041e516b0bb429fe9fbf6edf2aeb, type: 2}
+  - m_item: {fileID: 11400000, guid: 57be7d47db45e5f4dbfa0846661c4d19, type: 2}
     m_amount: 1
+    m_isHiddenUntilReceived: 1
   - m_item: {fileID: 11400000, guid: 1516eee75c96ae442a680af3e164a10b, type: 2}
     m_amount: 60
+    m_isHiddenUntilReceived: 0

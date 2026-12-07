@@ -8,6 +8,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 //---------------------------------
+using PolyQuest.AI;
 using PolyQuest.Edit;
 using PolyQuest.Quests;
 using PolyQuest.Shops;
@@ -15,12 +16,13 @@ using PolyQuest.Tools;
 
 namespace PolyQuest.Tests
 {
-    // Every condition authored in the game's assets (dialogue nodes, equipable items, anything holding a Conjunction)
-    // has a real condition type and every parameter that type reads, every item ID resolves through FindByID, a kHasItems
-    // quantity is a whole number above 0, a kHasSpokenTo names an NPC who exists, and a kWorldFlag names a WorldFlag in
-    // Resources. Every NPC's and every WorldFlag's ID is unique, and quests are well formed: each objective belongs to one
-    // quest, its Also Completes stays in that quest without cycles, and a turn-in has no Complete When condition.
-    // A condition that breaks any of these can never pass, so it is broken content. Every NPC's ID is unique.
+    // Content checks over the game's assets. Every authored condition (dialogue nodes, equipable items, anything holding a
+    // Conjunction) has a real condition type and every parameter that type reads: every item ID resolves through FindByID,
+    // a kHasItems quantity is a whole number above 0, a kHasSpokenTo names an NPC who exists, and a kWorldFlag names a
+    // WorldFlag in Resources. Every NPC's and every WorldFlag's ID is unique. Quests are well formed: each objective belongs
+    // to one quest, its Also Completes stays in that quest without cycles, a turn-in has no Complete When condition, only a
+    // turn-in takes items and each item it takes exists, and every reward is an existing item. Every shop entry has an item,
+    // and every AIController has an AIStateMachine. Content that breaks any of these can never work as authored.
     public class ContentConditionTests
     {
         private const string kGameFolder = "Assets/Game";
@@ -76,7 +78,9 @@ namespace PolyQuest.Tests
                 ++checkedCount;
                 string problem = ConditionValidation.Problem(condition);
                 if (problem != null)
+                {
                     problems.Add($"{where}: {problem}");
+                }
             }
 
             Assert.That(checkedCount, Is.GreaterThan(0), "fixture: no authored conditions were found, so nothing was checked");
@@ -104,14 +108,19 @@ namespace PolyQuest.Tests
                 }
 
                 if (!prefabsByID.TryGetValue(npc.ID, out List<string> prefabs))
+                {
                     prefabsByID[npc.ID] = prefabs = new List<string>();
+                }
+
                 prefabs.Add(npc.PrefabPath);
             }
 
             foreach (KeyValuePair<string, List<string>> pair in prefabsByID)
             {
                 if (pair.Value.Count > 1)
+                {
                     problems.Add($"'{pair.Key}' is the ID of {pair.Value.Count} NPCs: {string.Join(", ", pair.Value)}");
+                }
             }
 
             Assert.That(problems, Is.Empty, "NPC ID problems:\n" + string.Join("\n", problems));
@@ -130,7 +139,9 @@ namespace PolyQuest.Tests
             {
                 string path = AssetDatabase.GetAssetPath(flag);
                 if (!path.Contains("/Resources/"))
+                {
                     problems.Add($"{path}: isn't under a Resources folder, so the game can't find it");
+                }
 
                 if (string.IsNullOrWhiteSpace(flag.ID))
                 {
@@ -139,12 +150,17 @@ namespace PolyQuest.Tests
                 }
 
                 if (!pathsByID.TryGetValue(flag.ID, out List<string> paths))
+                {
                     pathsByID[flag.ID] = paths = new List<string>();
+                }
+
                 paths.Add(path);
             }
 
             foreach (KeyValuePair<string, List<string>> pair in pathsByID.Where(p => p.Value.Count > 1))
+            {
                 problems.Add($"'{pair.Key}' is the ID of {pair.Value.Count} flags: {string.Join(", ", pair.Value)}");
+            }
 
             Assert.That(problems, Is.Empty, "WorldFlag problems:\n" + string.Join("\n", problems));
         }
@@ -176,13 +192,17 @@ namespace PolyQuest.Tests
             List<string> problems = new();
 
             foreach (Quest quest in quests.Where(q => q.Objectives.Any(o => o == null)))
+            {
                 problems.Add($"{quest.name}: has an empty objective slot");
+            }
 
             foreach (QuestObjective objective in LoadAll<QuestObjective>())
             {
                 List<string> owners = quests.Where(q => q.HasObjective(objective)).Select(q => q.name).ToList();
                 if (owners.Count != 1)
+                {
                     problems.Add($"{objective.name}: is listed by {owners.Count} quests{(owners.Count > 0 ? ": " + string.Join(", ", owners) : "")}");
+                }
             }
 
             Assert.That(problems, Is.Empty, "Objective problems:\n" + string.Join("\n", problems));
@@ -203,11 +223,15 @@ namespace PolyQuest.Tests
                     foreach (QuestObjective alsoCompleted in objective.AlsoCompletes)
                     {
                         if (alsoCompleted == null || !quest.HasObjective(alsoCompleted))
+                        {
                             problems.Add($"{quest.name} › {objective.name}: Also Completes {(alsoCompleted == null ? "an empty slot" : alsoCompleted.name)}, which isn't in {quest.name}");
+                        }
                     }
 
                     if (AlsoCompletesItself(objective))
+                    {
                         problems.Add($"{quest.name} › {objective.name}: Also Completes leads back to itself through a cycle");
+                    }
                 }
             }
 
@@ -231,7 +255,9 @@ namespace PolyQuest.Tests
                     continue;
 
                 foreach (QuestObjective alsoCompleted in next.AlsoCompletes.Where(o => o != null))
+                {
                     toVisit.Push(alsoCompleted);
+                }
             }
             return false;
         }
@@ -252,6 +278,56 @@ namespace PolyQuest.Tests
         }
 
 
+        /*------------------------------------------------------------------------------------------------------------------
+        | --- EveryQuestReward_IsAnExistingItem: A reward with no item (or one whose asset was deleted) is never paid --- |
+        ------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("Every reward on every quest names an item that exists, so nothing the quest promises is silently skipped.")]
+        public void EveryQuestReward_IsAnExistingItem()
+        {
+            List<string> problems = new();
+            foreach (Quest quest in LoadAll<Quest>())
+            {
+                for (int i = 0; i < quest.Rewards.Count; ++i)
+                {
+                    if (quest.Rewards[i] == null || quest.Rewards[i].Item == null)
+                    {
+                        problems.Add($"{AssetDatabase.GetAssetPath(quest)}: reward #{i} has no item");
+                    }
+                }
+            }
+
+            Assert.That(problems, Is.Empty, "Quest reward problems:\n" + string.Join("\n", problems));
+        }
+
+        /*-------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- EveryTakesItems_IsOnATurnIn_AndNamesAnExistingItem: Only a turn-in hands items over, and an item that doesn't exist can never be taken --- |
+        -------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("Only a turn-in objective lists Takes Items, and every item it lists exists.")]
+        public void EveryTakesItems_IsOnATurnIn_AndNamesAnExistingItem()
+        {
+            List<string> problems = new();
+            foreach (QuestObjective objective in LoadAll<QuestObjective>())
+            {
+                string path = AssetDatabase.GetAssetPath(objective);
+                if (!objective.IsTurnIn && objective.TakesItems.Count > 0)
+                {
+                    problems.Add($"{path}: lists Takes Items but isn't a turn-in (the list is hidden and never used)");
+                }
+
+                for (int i = 0; i < objective.TakesItems.Count; ++i)
+                {
+                    if (objective.TakesItems[i] == null || objective.TakesItems[i].Item == null)
+                    {
+                        problems.Add($"{path}: Takes Items #{i} has no item");
+                    }
+                }
+            }
+
+            Assert.That(problems, Is.Empty, "Takes Items problems:\n" + string.Join("\n", problems));
+        }
+
         /*---------------
         | --- Shops --- |
         ---------------*/
@@ -269,11 +345,39 @@ namespace PolyQuest.Tests
                 for (int i = 0; i < entries.Length; ++i)
                 {
                     if (entries[i] == null || entries[i].Item == null)
+                    {
                         problems.Add($"{AssetDatabase.GetAssetPath(config)}: entry #{i} has no item");
+                    }
                 }
             }
 
             Assert.That(problems, Is.Empty, "Shop config problems:\n" + string.Join("\n", problems));
+        }
+
+
+        /*------------
+        | --- AI --- |
+        ------------*/
+        /*-----------------------------------------------------------------------------------------------------
+        | --- EveryAIController_HasAnAIStateMachine: Without one, the AI never patrols, aggros or fights --- |
+        -----------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("Every prefab with an AIController also has an AIStateMachine on the same object; without one the AI never patrols, aggros or fights.")]
+        public void EveryAIController_HasAnAIStateMachine()
+        {
+            List<string> problems = new();
+            foreach (GameObject prefab in LoadAll<GameObject>())
+            {
+                foreach (AIController controller in prefab.GetComponentsInChildren<AIController>(true))
+                {
+                    if (controller.GetComponent<AIStateMachine>() == null)
+                    {
+                        problems.Add($"{AssetDatabase.GetAssetPath(prefab)}: '{controller.name}' has an AIController but no AIStateMachine");
+                    }
+                }
+            }
+
+            Assert.That(problems, Is.Empty, "AI problems:\n" + string.Join("\n", problems));
         }
 
         /*--------------------------------------------------------------------------------------------------------------

@@ -111,7 +111,9 @@ namespace PolyQuest.Tests
             SerializedProperty objectiveList = so.FindProperty("m_objectives");
             objectiveList.arraySize = objectives.Length;
             for (int i = 0; i < objectives.Length; ++i)
+            {
                 objectiveList.GetArrayElementAtIndex(i).objectReferenceValue = objectives[i];
+            }
 
             SerializedProperty rewardList = so.FindProperty("m_rewards");
             rewardList.arraySize = rewards.Length;
@@ -136,7 +138,9 @@ namespace PolyQuest.Tests
         private void CompleteAll(Quest quest)
         {
             foreach (QuestObjective objective in quest.Objectives)
+            {
                 m_manager.CompleteObjective(quest, objective);
+            }
         }
 
         /*----------------------------------------------------------------------
@@ -146,7 +150,12 @@ namespace PolyQuest.Tests
         {
             int total = 0;
             for (int i = 0; i < m_inventory.Size; ++i)
-                if (m_inventory.GetItemAtSlot(i) == item) total += m_inventory.GetQuantityAtSlot(i);
+            {
+                if (m_inventory.GetItemAtSlot(i) == item)
+                {
+                    total += m_inventory.GetQuantityAtSlot(i);
+                }
+            }
             return total;
         }
 
@@ -578,6 +587,113 @@ namespace PolyQuest.Tests
             Assert.DoesNotThrow(() => m_manager.CompleteObjective(quest, m_find));
 
             Assert.That(m_wallet.CurrentSilver, Is.EqualTo(kSilverReward));
+        }
+
+        /*----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- HiddenReward_IsLeftOffTheList_ButStillGranted: A reward hidden until received is left out of the quest's visible rewards, and is still granted when the quest completes --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("A reward hidden until received is left out of the quest's visible rewards, and is still granted when the quest completes.")]
+        public void HiddenReward_IsLeftOffTheList_ButStillGranted()
+        {
+            Quest quest = NewQuest("A Family Heirloom", new[] { m_find }, (m_potion, 1), (m_silver, kSilverReward));
+            SerializedObject so = new SerializedObject(quest);
+            so.FindProperty("m_rewards").GetArrayElementAtIndex(0).FindPropertyRelative("m_isHiddenUntilReceived").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.That(quest.VisibleRewards.Select(r => r.Item), Is.EqualTo(new InventoryItem[] { m_silver }));
+
+            m_manager.AddQuest(quest);
+            m_manager.CompleteObjective(quest, m_find);
+
+            Assert.That(Owned(m_potion), Is.EqualTo(1));
+        }
+
+
+        /*------------------------
+        | --- Turn-In Items --- |
+        ------------------------*/
+        /*-------------------------------------------------------------------------------------------------------------------------------
+        | --- TurnIn_TakesItsItems_AndCompletes: Completing a turn-in takes the items it lists from the inventory and completes it --- |
+        -------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("Completing a turn-in takes the items it lists from the inventory and completes it.")]
+        public void TurnIn_TakesItsItems_AndCompletes()
+        {
+            QuestItem sword = m_kit.Item<QuestItem>("family-sword");
+            InventoryTestKit.ConfigureTakesItems(m_return, (sword, 1));
+            m_inventory.TryAddToAvailableSlot(sword, 1);
+            m_manager.AddQuest(m_quest);
+
+            m_manager.CompleteObjective(m_quest, m_return);
+
+            Assert.That(Owned(sword), Is.EqualTo(0));
+            Assert.That(StatusOf(m_quest).IsObjectiveComplete(m_return), Is.True);
+        }
+
+        /*-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- TurnIn_WithAnItemMissing_TakesNothing_AndIsRefused: With any listed item missing, a turn-in takes none of them, isn't completed, and warns in the editor --- |
+        -------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("With any listed item missing, a turn-in takes none of them, isn't completed, and warns in the editor.")]
+        public void TurnIn_WithAnItemMissing_TakesNothing_AndIsRefused()
+        {
+            QuestItem sword = m_kit.Item<QuestItem>("family-sword");
+            ActionItem gem = m_kit.Item<ActionItem>("gem", stackable: true);
+            InventoryTestKit.ConfigureTakesItems(m_return, (sword, 1), (gem, 2));
+            m_inventory.TryAddToAvailableSlot(sword, 1);
+            m_inventory.TryAddToAvailableSlot(gem, 1);
+            m_manager.AddQuest(m_quest);
+
+            LogAssert.Expect(LogType.Warning, new Regex(@"turn-in 'Return to the Captain' needs 2 x .* has 1, so nothing was taken"));
+            m_manager.CompleteObjective(m_quest, m_return);
+
+            Assert.That(Owned(sword), Is.EqualTo(1));
+            Assert.That(Owned(gem), Is.EqualTo(1));
+            Assert.That(StatusOf(m_quest).IsObjectiveComplete(m_return), Is.False);
+        }
+
+        /*---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- TurnIn_TakesItsItems_BeforePayingRewards: A turn-in takes its items before the quest pays out, so a reward can use the room they leave in a full inventory --- |
+        ---------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("A turn-in takes its items before the quest pays out, so a reward can use the room they leave in a full inventory.")]
+        public void TurnIn_TakesItsItems_BeforePayingRewards()
+        {
+            QuestItem sword = m_kit.Item<QuestItem>("family-sword");
+            InventoryTestKit.ConfigureTakesItems(m_return, (sword, 1));
+            m_inventory.TryAddToAvailableSlot(sword, 1);
+
+            for (int i = 1; i < m_inventory.Size; ++i)
+            {
+                m_inventory.TryAddToAvailableSlot(m_kit.Item<ActionItem>("filler" + i), 1);
+            }
+
+            m_manager.AddQuest(m_quest);
+            m_manager.CompleteObjective(m_quest, m_find);
+            m_manager.CompleteObjective(m_quest, m_kill);
+
+            m_manager.CompleteObjective(m_quest, m_return);
+
+            Assert.That(Owned(m_potion), Is.EqualTo(kPotionReward));
+        }
+
+        /*--------------------------------------------------------------------------------------------------------------------------------
+        | --- CompletingATurnInAgain_TakesItsItemsOnce: Reaching a turn-in again while its quest is still active takes nothing more --- |
+        --------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("Reaching a turn-in again while its quest is still active takes nothing more.")]
+        public void CompletingATurnInAgain_TakesItsItemsOnce()
+        {
+            ActionItem gem = m_kit.Item<ActionItem>("gem", stackable: true);
+            InventoryTestKit.ConfigureTakesItems(m_return, (gem, 1));
+            m_inventory.TryAddToAvailableSlot(gem, 2);
+            m_manager.AddQuest(m_quest);
+
+            m_manager.CompleteObjective(m_quest, m_return);
+            m_manager.CompleteObjective(m_quest, m_return);
+
+            Assert.That(Owned(gem), Is.EqualTo(1));
         }
     }
 }

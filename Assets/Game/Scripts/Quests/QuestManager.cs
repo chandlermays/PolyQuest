@@ -23,6 +23,7 @@ namespace PolyQuest.Quests
      *      - Tracks all active quests and their statuses for the player.                          *
      *      - Tracks all completed quests to prevent re-assignment.                                *
      *      - Adds new quests and catches up objectives the world already satisfies.               *
+     *      - Takes a turn-in's items (all or nothing) before completing it.                       *
      *      - Completes objectives (and the ones they imply), and completes quests in one step:    *
      *        mark complete, grant rewards, raise the event, then autosave.                        *
      *      - Re-checks active objectives when the world changes (flags, inventory, quests, load). *
@@ -57,11 +58,15 @@ namespace PolyQuest.Quests
             // The world changing can satisfy an active objective: re-check when it does
             m_worldFlags = GetComponent<WorldFlags>();
             if (m_worldFlags != null)
+            {
                 m_worldFlags.OnFlagSet += HandleFlagSet;
+            }
 
             m_inventory = GetComponent<Inventory>();
             if (m_inventory != null)
+            {
                 m_inventory.OnInventoryChanged += RecheckActiveObjectives;
+            }
 
             SavingSystem.RestoreFinished += HandleRestoreFinished;
         }
@@ -72,10 +77,14 @@ namespace PolyQuest.Quests
         private void OnDestroy()
         {
             if (m_worldFlags != null)
+            {
                 m_worldFlags.OnFlagSet -= HandleFlagSet;
+            }
 
             if (m_inventory != null)
+            {
                 m_inventory.OnInventoryChanged -= RecheckActiveObjectives;
+            }
 
             SavingSystem.RestoreFinished -= HandleRestoreFinished;
         }
@@ -149,6 +158,11 @@ namespace PolyQuest.Quests
             ++m_completionDepth;
             try
             {
+                // A turn-in takes its items first, so the rewards it pays can use the room they leave
+                bool completable = quest.HasObjective(objective) && !status.IsObjectiveComplete(objective);
+                if (completable && !TryTakeTurnInItems(quest, objective))
+                    return;
+
                 if (!CompleteWithAlsoCompletes(status, objective))
                     return;
 
@@ -355,10 +369,73 @@ namespace PolyQuest.Quests
                 foreach (QuestObjective alsoCompleted in next.AlsoCompletes)
                 {
                     if (alsoCompleted != null)
+                    {
                         toComplete.Push(alsoCompleted);
+                    }
                 }
             }
             return completedAny;
+        }
+
+        /*------------------------------------------------------------------------------------------------------------------------------
+        | --- TryTakeTurnInItems: All or nothing: takes every item the turn-in lists, or, with any missing, takes none and refuses --- |
+        ------------------------------------------------------------------------------------------------------------------------------*/
+        private bool TryTakeTurnInItems(Quest quest, QuestObjective objective)
+        {
+            if (!objective.IsTurnIn || objective.TakesItems.Count == 0)
+                return true;
+
+            // Total what's needed per item first, so an item listed twice must be held twice
+            Dictionary<InventoryItem, int> needed = new();
+            foreach (QuestObjective.TakenItem taken in objective.TakesItems)
+            {
+                if (taken == null || taken.Item == null || taken.Quantity <= 0)
+                    continue;
+
+                needed.TryGetValue(taken.Item, out int quantity);
+                needed[taken.Item] = quantity + taken.Quantity;
+            }
+
+            foreach (KeyValuePair<InventoryItem, int> pair in needed)
+            {
+                int held = m_inventory != null ? CountInInventory(pair.Key) : 0;
+                if (held < pair.Value)
+                {
+                    WarnInEditor($"QuestManager on '{name}': '{quest.Title}' turn-in '{objective.name}' needs {pair.Value} x {pair.Key.Name} but the Player has {held}, so nothing was taken and the turn-in was refused. Check the dialogue's conditions.");
+                    return false;
+                }
+            }
+
+            foreach (KeyValuePair<InventoryItem, int> pair in needed)
+            {
+                int remaining = pair.Value;
+                for (int slot = 0; slot < m_inventory.Size && remaining > 0; ++slot)
+                {
+                    if (m_inventory.GetItemAtSlot(slot) != pair.Key)
+                        continue;
+
+                    int fromSlot = Mathf.Min(remaining, m_inventory.GetQuantityAtSlot(slot));
+                    m_inventory.RemoveItemsFromSlot(slot, fromSlot);
+                    remaining -= fromSlot;
+                }
+            }
+            return true;
+        }
+
+        /*-------------------------------------------------------------------------------------
+        | --- CountInInventory: The total quantity of an item across every inventory slot --- |
+        -------------------------------------------------------------------------------------*/
+        private int CountInInventory(InventoryItem item)
+        {
+            int total = 0;
+            for (int slot = 0; slot < m_inventory.Size; ++slot)
+            {
+                if (m_inventory.GetItemAtSlot(slot) == item)
+                {
+                    total += m_inventory.GetQuantityAtSlot(slot);
+                }
+            }
+            return total;
         }
 
         /*------------------------------------------------------------------------------------------------------
@@ -418,7 +495,9 @@ namespace PolyQuest.Quests
                 else
                 {
                     for (int i = 0; i < reward.Amount; ++i)
+                    {
                         dropper.DropItem(reward.Item);
+                    }
                 }
             }
         }

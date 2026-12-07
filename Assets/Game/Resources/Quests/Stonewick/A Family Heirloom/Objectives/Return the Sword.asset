@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PolyQuest.Quests.QuestObjective
   m_description: Return the sword to Cole the Guard
   m_isTurnIn: 1
-  m_alreadySatisfied:
+  m_takesItems:
+  - m_item: {fileID: 11400000, guid: f83fa8a3289f9bc4882e87f4fa153e81, type: 2}
+    m_quantity: 1
+  m_completeWhen:
     m_AND: []
-  m_implies: []
+  m_alsoCompletes: []

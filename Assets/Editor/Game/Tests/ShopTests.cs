@@ -153,7 +153,9 @@ namespace PolyQuest.Tests
         {
             int total = 0;
             for (int i = 0; i < m_inventory.Size; ++i)
+            {
                 if (m_inventory.GetItemAtSlot(i) == item) total += m_inventory.GetQuantityAtSlot(i);
+            }
             return total;
         }
 
@@ -437,7 +439,9 @@ namespace PolyQuest.Tests
         public void CanAffordPurchase_InventoryFull_False()
         {
             for (int i = 0; i < 6; ++i)
+            {
                 m_inventory.TryAddToAvailableSlot(m_kit.Item<ActionItem>("filler" + i), 1);
+            }
             m_shop.AddToPurchase(m_sword, 1);
 
             Assert.That(m_shop.HasInventorySpace(), Is.False);
@@ -452,7 +456,9 @@ namespace PolyQuest.Tests
         public void HasInventorySpace_StackablePurchase_NeedsOneSlot_NotOnePerUnit()
         {
             for (int i = 0; i < 5; ++i)
+            {
                 m_inventory.TryAddToAvailableSlot(m_kit.Item<ActionItem>("filler" + i), 1);     // one slot left
+            }
             m_shop.AddToPurchase(m_potion, 5);
 
             Assert.That(m_shop.HasInventorySpace(), Is.True);
@@ -466,7 +472,9 @@ namespace PolyQuest.Tests
         public void HasInventorySpace_NonStackablePurchase_NeedsOneSlotPerUnit()
         {
             for (int i = 0; i < 5; ++i)
+            {
                 m_inventory.TryAddToAvailableSlot(m_kit.Item<ActionItem>("filler" + i), 1);
+            }
             m_shop.AddToPurchase(m_sword, 2);
 
             Assert.That(m_shop.HasInventorySpace(), Is.False);
@@ -518,6 +526,23 @@ namespace PolyQuest.Tests
             m_shop.SelectMode(false);
 
             Assert.That(Listed(m_ore).Price, Is.EqualTo(0));
+        }
+
+        /*----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- SellMode_UnsellableItem_IsNotListed_AndCannotBeAdded: An item marked not sellable is never listed in sell mode and can't be added to a sale, even if the shop stocks it --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("An item marked not sellable is never listed in sell mode and can't be added to a sale, even if the shop stocks it.")]
+        public void SellMode_UnsellableItem_IsNotListed_AndCannotBeAdded()
+        {
+            SerializedTestUtil.SetBool(m_ore, "m_isSellable", false);
+            m_inventory.TryAddToAvailableSlot(m_ore, 3);
+            m_shop.SelectMode(false);
+
+            m_shop.AddToPurchase(m_ore, 1);
+
+            Assert.That(m_shop.GetFilteredItems(), Is.Empty);
+            Assert.That(m_shop.HasItemsInPurchase(), Is.False);
         }
 
         /*------------------------------------------------------------------------------------------------------------------

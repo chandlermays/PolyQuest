@@ -407,13 +407,39 @@ namespace PolyQuest.Tests
         {
             m_manager.AddQuest(m_quest);
             for (int i = 0; i < m_inventory.Size; ++i)
+            {
                 m_inventory.TryAddToAvailableSlot(m_kit.Item<ActionItem>("filler" + i), 1);
+            }
             QuestItem sword = NewQuestItem("family-sword", m_first);
 
             sword.OnPickup(m_inventory, 1);
 
             Assert.That(m_inventory.ContainsItem(sword), Is.False);
             Assert.That(IsDone(m_first), Is.False);
+        }
+
+        /*--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- QuestItem_LinkedToNoQuest_IsJustAnItem: A quest item linked to no quest (a keepsake like a reward token) goes to the inventory and touches no quest, so nothing warns --- |
+        --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        [Test]
+        [Description("A quest item linked to no quest (a keepsake like a reward token) goes to the inventory and touches no quest, so nothing warns.")]
+        public void QuestItem_LinkedToNoQuest_IsJustAnItem()
+        {
+            QuestItem token = m_kit.Item<QuestItem>("anvil-token");
+            int warnings = 0;
+            void Count(string message, string stack, LogType type) { if (type == LogType.Warning) ++warnings; }
+            Application.logMessageReceived += Count;
+            try
+            {
+                Assert.That(token.OnPickup(m_inventory, 1), Is.True);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Count;
+            }
+
+            Assert.That(m_inventory.ContainsItem(token), Is.True);
+            Assert.That(warnings, Is.EqualTo(0));
         }
     }
 }
