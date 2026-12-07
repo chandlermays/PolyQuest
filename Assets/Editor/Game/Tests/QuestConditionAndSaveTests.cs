@@ -69,16 +69,23 @@ namespace PolyQuest.Tests
             GameObject player = m_kit.NewObject(name);
             m_kit.NewInventory(player, 8);
             player.AddComponent<Wallet>();
-            return player.AddComponent<QuestManager>();
+            QuestManager manager = player.AddComponent<QuestManager>();
+            InventoryTestKit.InvokeAwake(manager);              // finds the inventory, as it does in play
+            return manager;
         }
 
-        /*-------------------------------------------------------------
-        | --- CompleteAll: Completes every objective of the quest --- |
-        -------------------------------------------------------------*/
+        /*----------------------------------------------------------------------------------------------------------------------------------------------
+        | --- CompleteAll: Completes every objective of the quest, first giving the Player what each turn-in takes, as a real player must hold it --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------------*/
         private void CompleteAll(QuestManager manager, Quest quest)
         {
+            Inventory inventory = manager.GetComponent<Inventory>();
             foreach (QuestObjective objective in quest.Objectives)
+            {
+                foreach (QuestObjective.TakenItem taken in objective.TakesItems)
+                    inventory.TryAddToAvailableSlot(taken.Item, taken.Quantity);
                 manager.CompleteObjective(quest, objective);
+            }
         }
 
         /*---------------------------------------------------------------------------

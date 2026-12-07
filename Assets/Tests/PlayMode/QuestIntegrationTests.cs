@@ -38,7 +38,9 @@ namespace PolyQuest.Tests
         public void TearDown()
         {
             foreach (Pickup pickup in Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+            {
                 Object.DestroyImmediate(pickup.gameObject);
+            }
 
             m_rig.Dispose();
         }
@@ -62,13 +64,19 @@ namespace PolyQuest.Tests
             return quest;
         }
 
-        /*-------------------------------------------------------------
-        | --- CompleteAll: Completes every objective of the quest --- |
-        -------------------------------------------------------------*/
+        /*----------------------------------------------------------------------------------------------------------------------------------------------
+        | --- CompleteAll: Completes every objective of the quest, first giving the Player what each turn-in takes, as a real player must hold it --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------------*/
         private void CompleteAll(Quest quest)
         {
             foreach (QuestObjective objective in quest.Objectives)
+            {
+                foreach (QuestObjective.TakenItem taken in objective.TakesItems)
+                {
+                    m_rig.Inventory.TryAddToAvailableSlot(taken.Item, taken.Quantity);
+                }
                 Quests.CompleteObjective(quest, objective);
+            }
         }
 
 
@@ -110,7 +118,10 @@ namespace PolyQuest.Tests
             Quest banditCamp = LoadQuest(kBanditCamp);
             Quest.Reward itemReward = banditCamp.Rewards.First(r => r.Item != null && !(r.Item is CurrencyItem));
             for (int guard = 0; m_rig.Inventory.TryAddToAvailableSlot(m_rig.Equipable); ++guard)
+            {
                 Assert.That(guard, Is.LessThan(m_rig.Inventory.Size), "fixture: filling the inventory is not converging");
+            }
+
             Assert.That(m_rig.QuantityOf(itemReward.Item), Is.EqualTo(0), "fixture: the Player must not already hold the reward item");
             Quests.AddQuest(banditCamp);
 

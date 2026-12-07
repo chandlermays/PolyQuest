@@ -23,6 +23,6 @@ MonoBehaviour:
   m_isStackable: 1
   m_category: 5
   m_itemPrice: 3
-  m_isSellable: 1
+  m_isSellable: 0
   m_quest: {fileID: 0}
   m_objective: {fileID: 0}
