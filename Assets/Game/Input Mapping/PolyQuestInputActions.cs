@@ -242,6 +242,15 @@ namespace PolyQuest.Input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Turn"",
+                    ""type"": ""Value"",
+                    ""id"": ""2ad740e2-47c9-492d-b3ac-0c6828305ad9"",
+                    ""expectedControlType"": ""Axis"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -409,6 +418,39 @@ namespace PolyQuest.Input
                     ""action"": ""SetWalking"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""Q/E"",
+                    ""id"": ""8696609f-b6b5-4e3f-b49a-c994e1ca2683"",
+                    ""path"": ""1DAxis"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Turn"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""negative"",
+                    ""id"": ""5219b174-67d9-4245-b9ac-efebc739496e"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Turn"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""positive"",
+                    ""id"": ""792fe52b-2305-41fa-8d6e-6af818d4fdf7"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Turn"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 }
             ]
         },
@@ -830,6 +872,7 @@ namespace PolyQuest.Input
             m_Gameplay_Cancel = m_Gameplay.FindAction("Cancel", throwIfNotFound: true);
             m_Gameplay_WASD = m_Gameplay.FindAction("WASD", throwIfNotFound: true);
             m_Gameplay_SetWalking = m_Gameplay.FindAction("SetWalking", throwIfNotFound: true);
+            m_Gameplay_Turn = m_Gameplay.FindAction("Turn", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_DoubleClick = m_UI.FindAction("Double Click", throwIfNotFound: true);
@@ -1036,6 +1079,7 @@ namespace PolyQuest.Input
         private readonly InputAction m_Gameplay_Cancel;
         private readonly InputAction m_Gameplay_WASD;
         private readonly InputAction m_Gameplay_SetWalking;
+        private readonly InputAction m_Gameplay_Turn;
         /// <summary>
         /// Provides access to input actions defined in input action map "Gameplay".
         /// </summary>
@@ -1091,6 +1135,10 @@ namespace PolyQuest.Input
             /// Provides access to the underlying input action "Gameplay/SetWalking".
             /// </summary>
             public InputAction @SetWalking => m_Wrapper.m_Gameplay_SetWalking;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/Turn".
+            /// </summary>
+            public InputAction @Turn => m_Wrapper.m_Gameplay_Turn;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -1150,6 +1198,9 @@ namespace PolyQuest.Input
                 @SetWalking.started += instance.OnSetWalking;
                 @SetWalking.performed += instance.OnSetWalking;
                 @SetWalking.canceled += instance.OnSetWalking;
+                @Turn.started += instance.OnTurn;
+                @Turn.performed += instance.OnTurn;
+                @Turn.canceled += instance.OnTurn;
             }
 
             /// <summary>
@@ -1194,6 +1245,9 @@ namespace PolyQuest.Input
                 @SetWalking.started -= instance.OnSetWalking;
                 @SetWalking.performed -= instance.OnSetWalking;
                 @SetWalking.canceled -= instance.OnSetWalking;
+                @Turn.started -= instance.OnTurn;
+                @Turn.performed -= instance.OnTurn;
+                @Turn.canceled -= instance.OnTurn;
             }
 
             /// <summary>
@@ -1628,6 +1682,13 @@ namespace PolyQuest.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnSetWalking(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Turn" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnTurn(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

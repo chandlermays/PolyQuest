@@ -13,7 +13,7 @@ namespace PolyQuest.Core
      *                                                                                              *
      * Responsibilities:                                                                            *
      *      - Keeps the camera positioned at the target's location each frame.                      *
-     *      - Allows the player to rotate the camera around the target using input keys.            *
+     *      - Allows the player to rotate the camera around the target using input keys (optional). *
      *      - Provides configurable rotation speed and target assignment.                           *
      * -------------------------------------------------------------------------------------------- */
 
@@ -22,6 +22,8 @@ namespace PolyQuest.Core
         [Header("Camera Settings")]
         [SerializeField] private Transform m_target;
         [SerializeField] private float m_rotationSpeed = 100.0f;
+        [Tooltip("Q/E rotate the camera. Off in Test Realm, where Q/E turn the slice Player instead.")]
+        [SerializeField] private bool m_rotateWithInput = true;
 
         private PolyQuestInputActions m_inputActions;
 
@@ -54,7 +56,8 @@ namespace PolyQuest.Core
         ---------------------------------------*/
         private void Update()
         {
-            HandleInput();
+            if (m_rotateWithInput)
+                HandleInput();
         }
 
         /*---------------------------------------------------

@@ -9,6 +9,7 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
         "Unity.AI.Navigation"
     ],
     "includePlatforms": [],
