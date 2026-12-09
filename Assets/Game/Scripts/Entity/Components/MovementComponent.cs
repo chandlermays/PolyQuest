@@ -21,6 +21,7 @@ namespace PolyQuest.Components
      *      - Updates animation parameters based on movement state.                                 *
      *      - Supports saving and restoring the entity's position for persistence.                  *
      * ------------------------------------------------------------------------------------------- */
+    [RequireComponent(typeof(NavMeshAgent))]
     public class MovementComponent : EntityComponent, ISaveable, IAction
     {
         private enum MovementMode
@@ -37,6 +38,7 @@ namespace PolyQuest.Components
         private float m_baseSpeed;
         private float m_maxPathLength = 20f;
 
+        private NavMeshAgent m_navMeshAgent;
         private CombatComponent m_combatComponent;
         private HealthComponent m_healthComponent;
         private ActionManager m_actionManager;
@@ -56,6 +58,8 @@ namespace PolyQuest.Components
         protected override void Awake()
         {
             base.Awake();
+            m_navMeshAgent = GetComponent<NavMeshAgent>();
+
             m_combatComponent = GetComponent<CombatComponent>();
             Utilities.CheckForNull(m_combatComponent, nameof(CombatComponent));
 
@@ -65,7 +69,7 @@ namespace PolyQuest.Components
             m_actionManager = GetComponent<ActionManager>();
             Utilities.CheckForNull(m_actionManager, nameof(ActionManager));
 
-            m_baseSpeed = NavMeshAgent.speed;
+            m_baseSpeed = m_navMeshAgent.speed;
         }
 
         /*----------------------------------------- 
@@ -120,14 +124,14 @@ namespace PolyQuest.Components
             if (!IsAlive())
                 return;
 
-            if (!NavMeshAgent.isOnNavMesh)
+            if (!m_navMeshAgent.isOnNavMesh)
             {
                 Debug.LogWarning($"Agent {gameObject.name} is not on NavMesh");
                 return;
             }
 
-            NavMeshAgent.destination = destination;
-            NavMeshAgent.isStopped = false;
+            m_navMeshAgent.destination = destination;
+            m_navMeshAgent.isStopped = false;
         }
 
         /*--------------------------------------------------------- 
@@ -145,7 +149,7 @@ namespace PolyQuest.Components
         {
             m_movementMode = MovementMode.kNone;
             Stop();
-            NavMeshAgent.ResetPath();
+            m_navMeshAgent.ResetPath();
         }
 
         /*----------------------------------------------- 
@@ -153,9 +157,9 @@ namespace PolyQuest.Components
         -----------------------------------------------*/
         public void Stop()
         {
-            if (NavMeshAgent.enabled && NavMeshAgent.isOnNavMesh)
+            if (m_navMeshAgent.enabled && m_navMeshAgent.isOnNavMesh)
             {
-                NavMeshAgent.isStopped = true;
+                m_navMeshAgent.isStopped = true;
             }
         }
 
@@ -167,15 +171,15 @@ namespace PolyQuest.Components
             if (!IsAlive())
                 return;
 
-            if (!NavMeshAgent.isOnNavMesh)
+            if (!m_navMeshAgent.isOnNavMesh)
                 return;
 
             m_actionManager.CancelCurrentAction();
 
             m_movementMode = MovementMode.kWASD;
-            NavMeshAgent.ResetPath();
-            NavMeshAgent.isStopped = false;
-            NavMeshAgent.velocity = worldDirection * NavMeshAgent.speed;
+            m_navMeshAgent.ResetPath();
+            m_navMeshAgent.isStopped = false;
+            m_navMeshAgent.velocity = worldDirection * m_navMeshAgent.speed;
         }
 
         /*--------------------------------------------------------- 
@@ -187,7 +191,7 @@ namespace PolyQuest.Components
                 return;
 
             m_movementMode = MovementMode.kNone;
-            NavMeshAgent.velocity = Vector3.zero;
+            m_navMeshAgent.velocity = Vector3.zero;
             Stop();
         }
 
@@ -206,7 +210,7 @@ namespace PolyQuest.Components
         {
             m_isWalking = walk;
             Animator.SetBool(kIsWalking, m_isWalking);
-            NavMeshAgent.speed = m_isWalking ? m_baseSpeed * m_walkSpeedFraction : m_baseSpeed;
+            m_navMeshAgent.speed = m_isWalking ? m_baseSpeed * m_walkSpeedFraction : m_baseSpeed;
         }
 
         /*-------------------------------------------------------------------------- 
@@ -226,9 +230,9 @@ namespace PolyQuest.Components
             if (!state.TryToVector3(out Vector3 position))
                 return;
 
-            NavMeshAgent.enabled = false;
+            m_navMeshAgent.enabled = false;
             Transform.position = position;
-            NavMeshAgent.enabled = true;
+            m_navMeshAgent.enabled = true;
             m_actionManager.CancelCurrentAction();
         }
 
@@ -237,7 +241,7 @@ namespace PolyQuest.Components
         ------------------------------------------------------------------------------*/
         private void UpdateAnimator()
         {
-            Vector3 velocity = NavMeshAgent.velocity;
+            Vector3 velocity = m_navMeshAgent.velocity;
             Vector3 localVelocity = Transform.InverseTransformDirection(velocity);
 
             float speed = localVelocity.magnitude;
