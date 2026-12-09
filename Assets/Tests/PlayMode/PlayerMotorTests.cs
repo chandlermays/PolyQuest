@@ -29,9 +29,9 @@ namespace PolyQuest.Tests
 
         private PlayerMotor Motor => m_rig.Motor;
 
-        /*-----------------------------------------------------------
+        /*----------------------------------------------------------
         | --- Setup: A keyboard, then a rig built by each test --- |
-        -----------------------------------------------------------*/
+        ----------------------------------------------------------*/
         public override void Setup()
         {
             base.Setup();
@@ -39,9 +39,9 @@ namespace PolyQuest.Tests
             m_rig = new SliceTestRig();
         }
 
-        /*--------------------------------------------------------------------
+        /*-------------------------------------------------------------------
         | --- TearDown: Release test fixtures and game object resources --- |
-        --------------------------------------------------------------------*/
+        -------------------------------------------------------------------*/
         public override void TearDown()
         {
             m_rig.Dispose();
@@ -49,21 +49,21 @@ namespace PolyQuest.Tests
         }
 
 
-        /*------------------
+        /*-----------------
         | --- Helpers --- |
-        ------------------*/
-        /*-------------------------------------------
+        -----------------*/
+        /*------------------------------------------
         | --- Frames: Waits a number of frames --- |
-        -------------------------------------------*/
+        ------------------------------------------*/
         private static IEnumerator Frames(int count)
         {
             for (int i = 0; i < count; ++i)
                 yield return null;
         }
 
-        /*------------------------------------------------------------------------------------------------
+        /*-----------------------------------------------------------------------------------------------
         | --- Holding: Holds keys for a few frames, reports the ground velocity, then releases them --- |
-        ------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------*/
         private IEnumerator Holding(System.Action<Vector3> report, params KeyControl[] keys)
         {
             foreach (KeyControl key in keys)
@@ -77,18 +77,18 @@ namespace PolyQuest.Tests
             yield return Frames(2);
         }
 
-        /*-----------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------
         | --- FacingChange: How far the Player has turned from a yaw, in degrees --- |
-        -----------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------*/
         private float FacingChange(float from) => Mathf.DeltaAngle(from, Motor.Facing);
 
 
-        /*----------------------------
+        /*---------------------------
         | --- Keyboard Movement --- |
-        ----------------------------*/
-        /*------------------------------------------------------------------------------------------------------------
+        ---------------------------*/
+        /*-----------------------------------------------------------------------------------------------------------
         | --- W_RunsForwardAtFullSpeed_AlongTheFacing: W moves the Player along its facing at the forward speed --- |
-        ------------------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("W moves the Player along its facing (not along world Z) at the forward speed.")]
         public IEnumerator W_RunsForwardAtFullSpeed_AlongTheFacing()
@@ -103,9 +103,9 @@ namespace PolyQuest.Tests
             Assert.That(velocity.z, Is.EqualTo(0f).Within(kSpeedTolerance));
         }
 
-        /*------------------------------------------------------------------------------------------------------
+        /*-----------------------------------------------------------------------------------------------------
         | --- S_BacksUpAtTheReducedSpeed_WithoutTurning: S moves the Player backward at the reduced speed --- |
-        ------------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("S moves the Player backward at the reduced speed without turning it around.")]
         public IEnumerator S_BacksUpAtTheReducedSpeed_WithoutTurning()
@@ -120,9 +120,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance), "still faces forward");
         }
 
-        /*-------------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------------
         | --- A_StrafesLeftAtTheReducedSpeed_StillFacingForward: A strafes left at the reduced speed --- |
-        -------------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("A strafes left at the reduced speed, still facing forward.")]
         public IEnumerator A_StrafesLeftAtTheReducedSpeed_StillFacingForward()
@@ -138,9 +138,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
-        /*------------------------------------------------------------------------------------------------------------------
+        /*-----------------------------------------------------------------------------------------------------------------
         | --- DiagonalsWithW_AreFullSpeed_DiagonalsWithS_AreReduced: W+A runs at full speed, S+D at the reduced speed --- |
-        ------------------------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("A diagonal with W moves at the full forward speed; a diagonal with S at the reduced speed. Neither turns the Player.")]
         public IEnumerator DiagonalsWithW_AreFullSpeed_DiagonalsWithS_AreReduced()
@@ -159,9 +159,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
-        /*-----------------------------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------------------
         | --- Q_TurnsLeftInPlace_E_TurnsRight: Q and E turn the Player in place, without moving it --- |
-        -----------------------------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("Q turns the Player left and E turns it right, in place.")]
         public IEnumerator Q_TurnsLeftInPlace_E_TurnsRight()
@@ -187,9 +187,9 @@ namespace PolyQuest.Tests
             Assert.That(new Vector2(moved.x, moved.z).magnitude, Is.LessThan(0.01f), "in place");
         }
 
-        /*---------------------------------------------------------------------------------------
+        /*--------------------------------------------------------------------------------------
         | --- W_WithQ_RunsInAnArc: Holding W and Q turns the Player while it keeps running --- |
-        ---------------------------------------------------------------------------------------*/
+        --------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("Holding W and Q runs the Player in an arc: it turns left while moving forward along its new facing.")]
         public IEnumerator W_WithQ_RunsInAnArc()
@@ -209,9 +209,9 @@ namespace PolyQuest.Tests
             Assert.That(moved.z, Is.GreaterThan(0f), "still went forward");
         }
 
-        /*--------------------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------------------
         | --- Walking_ScalesEverySpeed: With walking toggled on, every speed is scaled by the walk fraction --- |
-        --------------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("Toggling walking on scales both the forward and the reduced speeds by the Walk Speed Fraction; toggling again runs.")]
         public IEnumerator Walking_ScalesEverySpeed()
@@ -237,9 +237,9 @@ namespace PolyQuest.Tests
             Assert.That(running.magnitude, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "toggled back to running");
         }
 
-        /*-------------------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------------------
         | --- WhileInputIsLocked_KeysDoNothing: Locked input (e.g. a conversation) neither moves nor turns --- |
-        -------------------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("While input is locked (e.g. during a conversation), WASD and Q/E neither move nor turn the Player.")]
         public IEnumerator WhileInputIsLocked_KeysDoNothing()
@@ -258,12 +258,12 @@ namespace PolyQuest.Tests
         }
 
 
-        /*---------------------------------
+        /*--------------------------------
         | --- Teleporting and Saving --- |
-        ---------------------------------*/
-        /*--------------------------------------------------------------------------------------------------------------
+        --------------------------------*/
+        /*-------------------------------------------------------------------------------------------------------------
         | --- RestoringASave_PutsThePlayerAtItsSavedPositionAndFacing: A restored save moves and turns the Player --- |
-        --------------------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("Restoring a save puts the Player at its saved position and facing, and the CharacterController doesn't undo it.")]
         public IEnumerator RestoringASave_PutsThePlayerAtItsSavedPositionAndFacing()
@@ -279,9 +279,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(135f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
-        /*-------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------
         | --- UnreadableSave_LeavesThePlayerWhereItIs: A save that can't be read moves nothing --- |
-        -------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("A save that can't be read leaves the Player where it is, never at the world origin.")]
         public IEnumerator UnreadableSave_LeavesThePlayerWhereItIs()

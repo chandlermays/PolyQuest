@@ -76,9 +76,9 @@ namespace PolyQuest.Player
         public bool IsGrounded => m_controller != null && m_controller.isGrounded;
         public Vector3 PlanarVelocity => m_planarVelocity;
 
-        /*-----------------------------------------------------------------
+        /*----------------------------------------------------------------
         | --- Awake: Called when the script instance is being loaded --- |
-        -----------------------------------------------------------------*/
+        ----------------------------------------------------------------*/
         private void Awake()
         {
             m_controller = GetComponent<CharacterController>();
@@ -86,9 +86,9 @@ namespace PolyQuest.Player
             m_health = GetComponent<HealthComponent>();
         }
 
-        /*------------------------------------------
+        /*-----------------------------------------
         | --- Update: Called upon every frame --- |
-        ------------------------------------------*/
+        -----------------------------------------*/
         private void Update()
         {
             bool canAct = CanAct();
@@ -100,9 +100,9 @@ namespace PolyQuest.Player
             Tick(move, turn, Time.deltaTime);
         }
 
-        /*-----------------------------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------------------
         | --- Tick: One step from a move vector (x strafe, y forward) and a turn axis (Q -1, E +1) --- |
-        -----------------------------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------------------------*/
         private void Tick(Vector2 move, float turn, float deltaTime)
         {
             if (!Mathf.Approximately(turn, 0f))
@@ -123,9 +123,9 @@ namespace PolyQuest.Player
             UpdateAnimator(speed);
         }
 
-        /*----------------------------------------------------------------------------------------------------
+        /*---------------------------------------------------------------------------------------------------
         | --- MoveSpeed: Full speed for W (and diagonals with it), reduced otherwise; scaled by walking --- |
-        ----------------------------------------------------------------------------------------------------*/
+        ---------------------------------------------------------------------------------------------------*/
         private float MoveSpeed(Vector2 direction)
         {
             if (direction.sqrMagnitude <= 0f)
@@ -135,9 +135,9 @@ namespace PolyQuest.Player
             return m_isWalking ? speed * m_walkSpeedFraction : speed;
         }
 
-        /*-----------------------------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------------------
         | --- ClipSpeed: The authored speed of the clips the blend tree is playing for a direction --- |
-        -----------------------------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------------------------*/
         private float ClipSpeed(Vector2 direction)
         {
             float sideways = m_isWalking ? m_walkStrafeClipSpeed : m_runStrafeClipSpeed;
@@ -151,9 +151,9 @@ namespace PolyQuest.Player
             return Mathf.Lerp(sideways, alongFacing, forwardWeight);
         }
 
-        /*--------------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------------
         | --- UpdateAnimator: Speed, IsWalking, direction, and playback matched to the movement speed --- |
-        --------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------*/
         private void UpdateAnimator(float speed)
         {
             if (m_animator == null || m_animator.runtimeAnimatorController == null)
@@ -168,9 +168,9 @@ namespace PolyQuest.Player
             m_animator.SetFloat(kLocomotionSpeed, speed > 0f ? speed / clipSpeed : 1f);
         }
 
-        /*--------------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------------
         | --- Teleport: Moves the Player without the CharacterController undoing it, and stops motion --- |
-        --------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------*/
         public void Teleport(Vector3 position, float facing)
         {
             m_controller.enabled = false;
@@ -181,9 +181,9 @@ namespace PolyQuest.Player
             m_verticalSpeed = 0f;
         }
 
-        /*---------------------------------------------------------------------------------
+        /*--------------------------------------------------------------------------------
         | --- CanAct: Input moves the Player only while alive and input isn't locked --- |
-        ---------------------------------------------------------------------------------*/
+        --------------------------------------------------------------------------------*/
         private bool CanAct()
         {
             if (InputManager.Instance == null)
@@ -195,9 +195,9 @@ namespace PolyQuest.Player
 
         private static PolyQuestInputActions Actions => InputManager.Instance.InputActions;
 
-        /*-----------------------------------------------------------------
+        /*----------------------------------------------------------------
         | --- CaptureState: Capture the Player's position and facing --- |
-        -----------------------------------------------------------------*/
+        ----------------------------------------------------------------*/
         public JToken CaptureState()
         {
             return new JObject
@@ -207,9 +207,9 @@ namespace PolyQuest.Player
             };
         }
 
-        /*------------------------------------------------------------------------------------------------
+        /*-----------------------------------------------------------------------------------------------
         | --- RestoreState: Restore position and facing; unreadable data leaves the Player in place --- |
-        ------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------*/
         public void RestoreState(JToken state)
         {
             if (state is not JObject saved || !saved["position"].TryToVector3(out Vector3 position))

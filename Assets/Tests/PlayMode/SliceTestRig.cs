@@ -3,6 +3,7 @@
 | Author: Chandler Mays
 ----------------------------*/
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 //---------------------------------
 using PolyQuest.Core;
@@ -23,9 +24,9 @@ namespace PolyQuest.Tests
         public PlayerMotor Motor { get; private set; }
         public InputGuard Guard { get; private set; }
 
-        /*----------------------------------------------------------------------------
+        /*---------------------------------------------------------------------------
         | --- Build: Flat ground, input, and the Player standing on it at a yaw --- |
-        ----------------------------------------------------------------------------*/
+        ---------------------------------------------------------------------------*/
         public SliceTestRig Build(float facing = 0f)
         {
             Time.captureDeltaTime = kFrameTime;
@@ -48,18 +49,29 @@ namespace PolyQuest.Tests
             return this;
         }
 
-        /*-----------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------
+        | --- BuildCamera: The orbit camera following the Player, with its zoom script --- |
+        ----------------------------------------------------------------------------------*/
+        public PlayerCameraZoom BuildCamera()
+        {
+            GameObject camera = Track(new GameObject("Player Camera"));
+            camera.AddComponent<CinemachineCamera>().Target.TrackingTarget = Motor.transform;
+            camera.AddComponent<CinemachineOrbitalFollow>();
+            return camera.AddComponent<PlayerCameraZoom>();
+        }
+
+        /*----------------------------------------------------------------------
         | --- Track: Registers an object for the rig to destroy on Dispose --- |
-        -----------------------------------------------------------------------*/
+        ----------------------------------------------------------------------*/
         public GameObject Track(GameObject gameObject)
         {
             m_created.Add(gameObject);
             return gameObject;
         }
 
-        /*-------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------
         | --- Dispose: Destroys everything the rig created and restores frame time --- |
-        -------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------*/
         public void Dispose()
         {
             Time.captureDeltaTime = 0f;
