@@ -13,7 +13,8 @@ using PolyQuest.Player;
 namespace PolyQuest.Tests
 {
     // Builds the Milestone 2 slice Player for PlayMode tests: flat ground, an InputManager and InputGuard (build after
-    // the InputTestFixture adds its devices), and a Player on a CharacterController + PlayerMotor standing on the ground.
+    // the InputTestFixture adds its devices), a Player on a CharacterController + PlayerMotor standing on the ground, and
+    // the Player Camera with the PlayerControls that drive it.
     // Frames run at a fixed 60 fps while the rig exists, so movement is the same on every machine.
     internal sealed class SliceTestRig
     {
@@ -22,6 +23,7 @@ namespace PolyQuest.Tests
         private readonly List<GameObject> m_created = new();
 
         public PlayerMotor Motor { get; private set; }
+        public PlayerControls Controls { get; private set; }
         public InputGuard Guard { get; private set; }
 
         /*---------------------------------------------------------------------------
@@ -46,18 +48,21 @@ namespace PolyQuest.Tests
             controller.radius = 0.3f;
             controller.center = new Vector3(0f, 1f, 0f);
             Motor = player.AddComponent<PlayerMotor>();
-            return this;
-        }
 
-        /*----------------------------------------------------------------------------------
-        | --- BuildCamera: The orbit camera following the Player, with its zoom script --- |
-        ----------------------------------------------------------------------------------*/
-        public PlayerCameraZoom BuildCamera()
-        {
+            // The Player Camera carries the controls that drive the motor
             GameObject camera = Track(new GameObject("Player Camera"));
             camera.AddComponent<CinemachineCamera>().Target.TrackingTarget = Motor.transform;
             camera.AddComponent<CinemachineOrbitalFollow>();
-            return camera.AddComponent<PlayerCameraZoom>();
+            Controls = camera.AddComponent<PlayerControls>();
+            return this;
+        }
+
+        /*------------------------------------------------------------
+        | --- AddZoom: Adds the zoom script to the Player Camera --- |
+        ------------------------------------------------------------*/
+        public PlayerCameraZoom AddZoom()
+        {
+            return Controls.gameObject.AddComponent<PlayerCameraZoom>();
         }
 
         /*----------------------------------------------------------------------
@@ -75,6 +80,8 @@ namespace PolyQuest.Tests
         public void Dispose()
         {
             Time.captureDeltaTime = 0f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             foreach (GameObject gameObject in m_created)
             {
                 if (gameObject != null)

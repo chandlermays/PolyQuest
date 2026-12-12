@@ -17,12 +17,12 @@ namespace PolyQuest.Tests
 {
     public class PlayerMotorTests : InputTestFixture
     {
-        private const float kForwardSpeed = 5.66f;      // PlayerMotor's defaults
+        private const float kForwardSpeed = 5.66f;              // PlayerMotor's defaults
         private const float kReducedSpeed = 2.83f;
         private const float kWalkSpeedFraction = 0.5f;
         private const float kSpeedTolerance = 0.05f;
         private const float kAngleTolerance = 0.5f;
-        private const int kSettleFrames = 10;           // lets the Player land on the ground first
+        private const int kSettleFrames = 10;                   // lets the Player land on the ground first
 
         private Keyboard m_keyboard;
         private SliceTestRig m_rig;
@@ -157,6 +157,29 @@ namespace PolyQuest.Tests
             Assert.That(backRight.magnitude, Is.EqualTo(kReducedSpeed).Within(kSpeedTolerance));
             Assert.That(backRight.x > 0f && backRight.z < 0f, Is.True, "back-right");
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
+        }
+
+        /*-----------------------------------------------------------------------------------------------------------
+        | --- OpposingKeys_TheLastPressedWins: With W held, pressing S backs up; releasing S runs forward again --- |
+        -----------------------------------------------------------------------------------------------------------*/
+        [UnityTest]
+        [Description("With W held, pressing S backs up until S is released, then the Player runs forward again; neither cancels the other.")]
+        public IEnumerator OpposingKeys_TheLastPressedWins()
+        {
+            m_rig.Build(facing: 0f);
+            yield return Frames(kSettleFrames);
+
+            Press(m_keyboard.wKey);
+            yield return Frames(3);
+            Press(m_keyboard.sKey);
+            yield return Frames(3);
+            Vector3 whileS = Motor.PlanarVelocity;
+            Release(m_keyboard.sKey);
+            yield return Frames(3);
+            Vector3 afterS = Motor.PlanarVelocity;
+
+            Assert.That(whileS.z, Is.EqualTo(-kReducedSpeed).Within(kSpeedTolerance), "backs up while S is the last pressed");
+            Assert.That(afterS.z, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "forward again once S is released");
         }
 
         /*----------------------------------------------------------------------------------------------

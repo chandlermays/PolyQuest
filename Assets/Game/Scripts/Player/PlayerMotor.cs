@@ -6,21 +6,20 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 //---------------------------------
 using PolyQuest.Components;
-using PolyQuest.Core;
-using PolyQuest.Input;
 using PolyQuest.Saving;
 
 namespace PolyQuest.Player
 {
     /* ---------------------------------------------------------------------------------------------
-     * Role: Moves the Player with a CharacterController from the keyboard.                        *
+     * Role: Moves the Player with a CharacterController, as commanded by PlayerControls.          *
      *                                                                                             *
      * Responsibilities:                                                                           *
-     *      - W runs forward at full speed; S backs up and A/D strafe at the reduced speed.        *
-     *      - Diagonals with W keep full speed; diagonals with S keep the reduced speed.           *
-     *      - The character always keeps its facing; only Q/E turn it (in place, or in an arc).    *
-     *      - Walking (the SetWalking toggle) scales every speed by the Walk Speed Fraction.       *
-     *      - Keeps the character on the ground with gravity.                                      *
+     *      - Forward (and diagonals with it) at full speed; back, strafe and back diagonals at    *
+     *        the reduced speed.                                                                   *
+     *      - Turns only when told to (Q/E, steering, or turning to the camera).                   *
+     *      - Moves relative to its facing, or to a basis offset from it (turning to the camera).  *
+     *      - Walking scales every speed by the Walk Speed Fraction.                               *
+     *      - Keeps the character on the ground with gravity; does nothing once dead.              *
      *      - Feeds the Animator: Speed, IsWalking, MoveX/MoveY (direction) and LocomotionSpeed    *
      *        (clip playback matched to movement speed, so feet don't slide).                      *
      *      - Teleports safely and saves its position and facing.                                  *
@@ -71,10 +70,15 @@ namespace PolyQuest.Player
         private float m_verticalSpeed;
         private bool m_isWalking;
 
+        private Vector2 m_commandMove;
+        private float m_commandTurn;
+        private float m_commandBasisOffset;
+
         public float Facing => transform.eulerAngles.y;
         public bool IsWalking => m_isWalking;
         public bool IsGrounded => m_controller != null && m_controller.isGrounded;
         public Vector3 PlanarVelocity => m_planarVelocity;
+        public float TurnSpeed => m_turnSpeed;
 
         /*----------------------------------------------------------------
         | --- Awake: Called when the script instance is being loaded --- |
@@ -86,34 +90,53 @@ namespace PolyQuest.Player
             m_health = GetComponent<HealthComponent>();
         }
 
+        /*-------------------------------------------------------------------------------------------------
+        | --- Drive: This frame's command: move (x strafe, y forward), degrees to turn, and the basis --- |
+        -------------------------------------------------------------------------------------------------*/
+        public void Drive(Vector2 move, float turnDegrees, float basisOffset)
+        {
+            m_commandMove = move;
+            m_commandTurn = turnDegrees;
+            m_commandBasisOffset = basisOffset;
+        }
+
+        /*-------------------------------------------------------------
+        | --- ToggleWalking: Switches between walking and running --- |
+        -------------------------------------------------------------*/
+        public void ToggleWalking() => m_isWalking = !m_isWalking;
+
         /*-----------------------------------------
         | --- Update: Called upon every frame --- |
         -----------------------------------------*/
         private void Update()
         {
-            bool canAct = CanAct();
-            Vector2 move = canAct ? Actions.Gameplay.WASD.ReadValue<Vector2>() : Vector2.zero;
-            float turn = canAct ? Actions.Gameplay.Turn.ReadValue<float>() : 0f;
-            if (canAct && Actions.Gameplay.SetWalking.WasPressedThisFrame())
-                m_isWalking = !m_isWalking;
+            bool alive = m_health == null || !m_health.IsDead;
+            Tick(alive ? m_commandMove : Vector2.zero, alive ? m_commandTurn : 0f, m_commandBasisOffset, Time.deltaTime);
 
-            Tick(move, turn, Time.deltaTime);
+            // A command lasts one frame: nothing moves the Player once its controls stop sending
+            m_commandMove = Vector2.zero;
+            m_commandTurn = 0f;
+            m_commandBasisOffset = 0f;
         }
 
-        /*----------------------------------------------------------------------------------------------
-        | --- Tick: One step from a move vector (x strafe, y forward) and a turn axis (Q -1, E +1) --- |
-        ----------------------------------------------------------------------------------------------*/
-        private void Tick(Vector2 move, float turn, float deltaTime)
+        /*------------------------------------------------------------------------------------------------
+        | --- Tick: Turn, then move (x strafe, y forward) relative to the facing plus a basis offset --- |
+        ------------------------------------------------------------------------------------------------*/
+        private void Tick(Vector2 move, float turnDegrees, float basisOffset, float deltaTime)
         {
-            if (!Mathf.Approximately(turn, 0f))
-                transform.Rotate(0f, turn * m_turnSpeed * deltaTime, 0f);
+            if (!Mathf.Approximately(turnDegrees, 0f))
+                transform.Rotate(0f, turnDegrees, 0f);
 
-            m_moveDirection = move.sqrMagnitude > 1f ? move.normalized : move;
-            float speed = MoveSpeed(m_moveDirection);
-            Vector3 local = new Vector3(m_moveDirection.x, 0f, m_moveDirection.y);
+            Vector2 direction = move.sqrMagnitude > 1f ? move.normalized : move;
+            float speed = MoveSpeed(direction);
+            Vector3 local = new Vector3(direction.x, 0f, direction.y);
             m_planarVelocity = local.sqrMagnitude > 0f
-                ? transform.rotation * local.normalized * speed
+                ? Quaternion.Euler(0f, Facing + basisOffset, 0f) * local.normalized * speed
                 : Vector3.zero;
+
+            // The Animator wants the direction relative to the facing, so the basis offset is folded in
+            Vector3 relative = Quaternion.Euler(0f, basisOffset, 0f) * local;
+            m_moveDirection = new Vector2(relative.x, relative.z);
 
             m_verticalSpeed = m_controller.isGrounded && m_verticalSpeed < 0f
                 ? kGroundedStick
@@ -180,20 +203,6 @@ namespace PolyQuest.Player
             m_planarVelocity = Vector3.zero;
             m_verticalSpeed = 0f;
         }
-
-        /*--------------------------------------------------------------------------------
-        | --- CanAct: Input moves the Player only while alive and input isn't locked --- |
-        --------------------------------------------------------------------------------*/
-        private bool CanAct()
-        {
-            if (InputManager.Instance == null)
-                return false;
-            if (m_health != null && m_health.IsDead)
-                return false;
-            return InputGuard.Instance == null || !InputGuard.Instance.IsInputLocked;
-        }
-
-        private static PolyQuestInputActions Actions => InputManager.Instance.InputActions;
 
         /*----------------------------------------------------------------
         | --- CaptureState: Capture the Player's position and facing --- |

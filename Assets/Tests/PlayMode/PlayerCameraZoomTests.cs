@@ -15,7 +15,7 @@ namespace PolyQuest.Tests
 {
     public class PlayerCameraZoomTests : InputTestFixture
     {
-        private const float kStartDistance = 7f;        // PlayerCameraZoom's defaults
+        private const float kStartDistance = 7f;            // PlayerCameraZoom's defaults
         private const float kMinDistance = 2.5f;
         private const float kMaxDistance = 12f;
         private const float kZoomStep = 1f;
@@ -36,7 +36,7 @@ namespace PolyQuest.Tests
             m_mouse = InputSystem.AddDevice<Mouse>();
             m_rig = new SliceTestRig();
             m_rig.Build();
-            m_zoom = m_rig.BuildCamera();
+            m_zoom = m_rig.AddZoom();
         }
 
         /*-------------------------------------------------------------------

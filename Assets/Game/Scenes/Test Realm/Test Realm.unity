@@ -2146,6 +2146,7 @@ GameObject:
   - component: {fileID: 748370638}
   - component: {fileID: 748370637}
   - component: {fileID: 748370636}
+  - component: {fileID: 748370642}
   m_Layer: 0
   m_Name: Player Camera
   m_TagString: Untagged
@@ -2250,7 +2251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b5d7c088409d9a40b7b09aa707777f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineOrbitalFollow
-  TargetOffset: {x: 0, y: 1, z: 1}
+  TargetOffset: {x: 0, y: 1, z: 0}
   TrackerSettings:
     BindingMode: 1
     PositionDamping: {x: 0, y: 0, z: 0}
@@ -2352,13 +2353,30 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 748370635}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000001918835, y: 0.99251777, z: -0.12210047, w: 0.000000015597632}
-  m_LocalPosition: {x: 0, y: 6.176381, z: 48.318512}
+  m_LocalRotation: {x: -8.645625e-10, y: 0.9932446, z: -0.1160396, w: -0.0000000074002497}
+  m_LocalPosition: {x: 0, y: 6.176381, z: 49.318512}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &748370642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 748370635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b9ad1ee990f0c54d85796ec3706593c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PolyQuest.Game::PolyQuest.Player.PlayerControls
+  m_dragThreshold: 6
+  m_lookSensitivity: 0.15
+  m_alignTurnSpeed: 720
+  m_swingWait: 1
+  m_swingSpeed: 360
 --- !u!1001 &766624155
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7973,7 +7991,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6866855087299853756, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -114.999214
+      value: -114.999695
       objectReference: {fileID: 0}
     - target: {fileID: 6963727198884903383, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_IsActive
@@ -8305,23 +8323,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9111674834931235474, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 18.318512
+      value: 19.318512
       objectReference: {fileID: 0}
     - target: {fileID: 9111674834931235474, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.00000001559763
+      value: -0.00000000740025
       objectReference: {fileID: 0}
     - target: {fileID: 9111674834931235474, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0000000019188353
+      value: -8.645625e-10
       objectReference: {fileID: 0}
     - target: {fileID: 9111674834931235474, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99251777
+      value: 0.9932446
       objectReference: {fileID: 0}
     - target: {fileID: 9111674834931235474, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.12210048
+      value: -0.1160396
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 8401240291998851257, guid: 64108a73ea5b53444b50ea282104f068, type: 3}

@@ -111,6 +111,33 @@ namespace PolyQuest.Input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Look"",
+                    ""type"": ""Value"",
+                    ""id"": ""443ad170-ab62-4720-9e3d-6aafa79efc3d"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Orbit"",
+                    ""type"": ""Button"",
+                    ""id"": ""0e37b03a-a5a6-40e6-b140-2142b9893bcd"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Steer"",
+                    ""type"": ""Button"",
+                    ""id"": ""ae782fb0-2e1a-46c0-b118-6ccc013151cf"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -155,6 +182,39 @@ namespace PolyQuest.Input
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Zoom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b125bcda-d936-4836-b0bc-bb16175c4277"",
+                    ""path"": ""<Mouse>/delta"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Look"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""70018afa-0bac-44bc-a314-a305f10c6e49"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Orbit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c73baf2b-8189-4be6-a188-f13d81135d52"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Steer"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -271,6 +331,42 @@ namespace PolyQuest.Input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""MoveForward"",
+                    ""type"": ""Button"",
+                    ""id"": ""e2cfdea3-dbdd-4387-ba3c-d8b6b2945c94"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""MoveBackward"",
+                    ""type"": ""Button"",
+                    ""id"": ""cf657d2a-4ffb-4a0c-87be-3fbe37e5a767"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""MoveLeft"",
+                    ""type"": ""Button"",
+                    ""id"": ""a58f34d9-3e97-4280-985d-2cc7f9487e9a"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""MoveRight"",
+                    ""type"": ""Button"",
+                    ""id"": ""2345dc66-bc33-488d-a0b2-a44f8d08e738"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -471,6 +567,50 @@ namespace PolyQuest.Input
                     ""action"": ""Turn"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""1df99c07-f929-478d-973a-0406f9baf408"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveForward"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c286b19d-4eff-4c54-9153-efbdb8672ad7"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveBackward"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""63294dd9-67fb-4955-b305-b8f6356241f7"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveLeft"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ae22492b-6023-4510-acb6-2ec7b6dbf370"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveRight"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -880,6 +1020,9 @@ namespace PolyQuest.Input
             m_Camera = asset.FindActionMap("Camera", throwIfNotFound: true);
             m_Camera_Rotate = m_Camera.FindAction("Rotate", throwIfNotFound: true);
             m_Camera_Zoom = m_Camera.FindAction("Zoom", throwIfNotFound: true);
+            m_Camera_Look = m_Camera.FindAction("Look", throwIfNotFound: true);
+            m_Camera_Orbit = m_Camera.FindAction("Orbit", throwIfNotFound: true);
+            m_Camera_Steer = m_Camera.FindAction("Steer", throwIfNotFound: true);
             // Gameplay
             m_Gameplay = asset.FindActionMap("Gameplay", throwIfNotFound: true);
             m_Gameplay_Interact = m_Gameplay.FindAction("Interact", throwIfNotFound: true);
@@ -894,6 +1037,10 @@ namespace PolyQuest.Input
             m_Gameplay_WASD = m_Gameplay.FindAction("WASD", throwIfNotFound: true);
             m_Gameplay_SetWalking = m_Gameplay.FindAction("SetWalking", throwIfNotFound: true);
             m_Gameplay_Turn = m_Gameplay.FindAction("Turn", throwIfNotFound: true);
+            m_Gameplay_MoveForward = m_Gameplay.FindAction("MoveForward", throwIfNotFound: true);
+            m_Gameplay_MoveBackward = m_Gameplay.FindAction("MoveBackward", throwIfNotFound: true);
+            m_Gameplay_MoveLeft = m_Gameplay.FindAction("MoveLeft", throwIfNotFound: true);
+            m_Gameplay_MoveRight = m_Gameplay.FindAction("MoveRight", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_DoubleClick = m_UI.FindAction("Double Click", throwIfNotFound: true);
@@ -995,6 +1142,9 @@ namespace PolyQuest.Input
         private List<ICameraActions> m_CameraActionsCallbackInterfaces = new List<ICameraActions>();
         private readonly InputAction m_Camera_Rotate;
         private readonly InputAction m_Camera_Zoom;
+        private readonly InputAction m_Camera_Look;
+        private readonly InputAction m_Camera_Orbit;
+        private readonly InputAction m_Camera_Steer;
         /// <summary>
         /// Provides access to input actions defined in input action map "Camera".
         /// </summary>
@@ -1014,6 +1164,18 @@ namespace PolyQuest.Input
             /// Provides access to the underlying input action "Camera/Zoom".
             /// </summary>
             public InputAction @Zoom => m_Wrapper.m_Camera_Zoom;
+            /// <summary>
+            /// Provides access to the underlying input action "Camera/Look".
+            /// </summary>
+            public InputAction @Look => m_Wrapper.m_Camera_Look;
+            /// <summary>
+            /// Provides access to the underlying input action "Camera/Orbit".
+            /// </summary>
+            public InputAction @Orbit => m_Wrapper.m_Camera_Orbit;
+            /// <summary>
+            /// Provides access to the underlying input action "Camera/Steer".
+            /// </summary>
+            public InputAction @Steer => m_Wrapper.m_Camera_Steer;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -1046,6 +1208,15 @@ namespace PolyQuest.Input
                 @Zoom.started += instance.OnZoom;
                 @Zoom.performed += instance.OnZoom;
                 @Zoom.canceled += instance.OnZoom;
+                @Look.started += instance.OnLook;
+                @Look.performed += instance.OnLook;
+                @Look.canceled += instance.OnLook;
+                @Orbit.started += instance.OnOrbit;
+                @Orbit.performed += instance.OnOrbit;
+                @Orbit.canceled += instance.OnOrbit;
+                @Steer.started += instance.OnSteer;
+                @Steer.performed += instance.OnSteer;
+                @Steer.canceled += instance.OnSteer;
             }
 
             /// <summary>
@@ -1063,6 +1234,15 @@ namespace PolyQuest.Input
                 @Zoom.started -= instance.OnZoom;
                 @Zoom.performed -= instance.OnZoom;
                 @Zoom.canceled -= instance.OnZoom;
+                @Look.started -= instance.OnLook;
+                @Look.performed -= instance.OnLook;
+                @Look.canceled -= instance.OnLook;
+                @Orbit.started -= instance.OnOrbit;
+                @Orbit.performed -= instance.OnOrbit;
+                @Orbit.canceled -= instance.OnOrbit;
+                @Steer.started -= instance.OnSteer;
+                @Steer.performed -= instance.OnSteer;
+                @Steer.canceled -= instance.OnSteer;
             }
 
             /// <summary>
@@ -1112,6 +1292,10 @@ namespace PolyQuest.Input
         private readonly InputAction m_Gameplay_WASD;
         private readonly InputAction m_Gameplay_SetWalking;
         private readonly InputAction m_Gameplay_Turn;
+        private readonly InputAction m_Gameplay_MoveForward;
+        private readonly InputAction m_Gameplay_MoveBackward;
+        private readonly InputAction m_Gameplay_MoveLeft;
+        private readonly InputAction m_Gameplay_MoveRight;
         /// <summary>
         /// Provides access to input actions defined in input action map "Gameplay".
         /// </summary>
@@ -1171,6 +1355,22 @@ namespace PolyQuest.Input
             /// Provides access to the underlying input action "Gameplay/Turn".
             /// </summary>
             public InputAction @Turn => m_Wrapper.m_Gameplay_Turn;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/MoveForward".
+            /// </summary>
+            public InputAction @MoveForward => m_Wrapper.m_Gameplay_MoveForward;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/MoveBackward".
+            /// </summary>
+            public InputAction @MoveBackward => m_Wrapper.m_Gameplay_MoveBackward;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/MoveLeft".
+            /// </summary>
+            public InputAction @MoveLeft => m_Wrapper.m_Gameplay_MoveLeft;
+            /// <summary>
+            /// Provides access to the underlying input action "Gameplay/MoveRight".
+            /// </summary>
+            public InputAction @MoveRight => m_Wrapper.m_Gameplay_MoveRight;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -1233,6 +1433,18 @@ namespace PolyQuest.Input
                 @Turn.started += instance.OnTurn;
                 @Turn.performed += instance.OnTurn;
                 @Turn.canceled += instance.OnTurn;
+                @MoveForward.started += instance.OnMoveForward;
+                @MoveForward.performed += instance.OnMoveForward;
+                @MoveForward.canceled += instance.OnMoveForward;
+                @MoveBackward.started += instance.OnMoveBackward;
+                @MoveBackward.performed += instance.OnMoveBackward;
+                @MoveBackward.canceled += instance.OnMoveBackward;
+                @MoveLeft.started += instance.OnMoveLeft;
+                @MoveLeft.performed += instance.OnMoveLeft;
+                @MoveLeft.canceled += instance.OnMoveLeft;
+                @MoveRight.started += instance.OnMoveRight;
+                @MoveRight.performed += instance.OnMoveRight;
+                @MoveRight.canceled += instance.OnMoveRight;
             }
 
             /// <summary>
@@ -1280,6 +1492,18 @@ namespace PolyQuest.Input
                 @Turn.started -= instance.OnTurn;
                 @Turn.performed -= instance.OnTurn;
                 @Turn.canceled -= instance.OnTurn;
+                @MoveForward.started -= instance.OnMoveForward;
+                @MoveForward.performed -= instance.OnMoveForward;
+                @MoveForward.canceled -= instance.OnMoveForward;
+                @MoveBackward.started -= instance.OnMoveBackward;
+                @MoveBackward.performed -= instance.OnMoveBackward;
+                @MoveBackward.canceled -= instance.OnMoveBackward;
+                @MoveLeft.started -= instance.OnMoveLeft;
+                @MoveLeft.performed -= instance.OnMoveLeft;
+                @MoveLeft.canceled -= instance.OnMoveLeft;
+                @MoveRight.started -= instance.OnMoveRight;
+                @MoveRight.performed -= instance.OnMoveRight;
+                @MoveRight.canceled -= instance.OnMoveRight;
             }
 
             /// <summary>
@@ -1636,6 +1860,27 @@ namespace PolyQuest.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnZoom(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Look" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnLook(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Orbit" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOrbit(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Steer" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSteer(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Gameplay" which allows adding and removing callbacks.
@@ -1728,6 +1973,34 @@ namespace PolyQuest.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnTurn(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MoveForward" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMoveForward(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MoveBackward" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMoveBackward(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MoveLeft" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMoveLeft(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MoveRight" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMoveRight(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
