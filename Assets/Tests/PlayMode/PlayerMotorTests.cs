@@ -17,9 +17,13 @@ namespace PolyQuest.Tests
 {
     public class PlayerMotorTests : InputTestFixture
     {
-        private const float kForwardSpeed = 5.66f;              // PlayerMotor's defaults
-        private const float kReducedSpeed = 2.83f;
-        private const float kWalkSpeedFraction = 0.5f;
+        private const float kForwardSpeed = 5.31f;              // PlayerMotor's defaults
+        private const float kStrafeSpeed = 3.25f;
+        private const float kBackpedalSpeed = 1.898f;
+        private const float kWalkSpeed = 1.446f;
+        private const float kRunClipSpeed = 3.795f;             // the clips' authored speeds
+        private const float kBackpedalClipSpeed = 1.898f;
+        private const float kWalkClipSpeed = 1.898f;
         private const float kSpeedTolerance = 0.05f;
         private const float kAngleTolerance = 0.5f;
         private const int kSettleFrames = 10;                   // lets the Player land on the ground first
@@ -28,6 +32,13 @@ namespace PolyQuest.Tests
         private SliceTestRig m_rig;
 
         private PlayerMotor Motor => m_rig.Motor;
+
+        // What a few frames of holding keys produced: the ground velocity and the clip playback rate
+        private struct Sample
+        {
+            public Vector3 Velocity;
+            public float Locomotion;
+        }
 
         /*----------------------------------------------------------
         | --- Setup: A keyboard, then a rig built by each test --- |
@@ -61,20 +72,31 @@ namespace PolyQuest.Tests
                 yield return null;
         }
 
-        /*-----------------------------------------------------------------------------------------------
-        | --- Holding: Holds keys for a few frames, reports the ground velocity, then releases them --- |
-        -----------------------------------------------------------------------------------------------*/
-        private IEnumerator Holding(System.Action<Vector3> report, params KeyControl[] keys)
+        /*-------------------------------------------------------------------------------------------------------
+        | --- Holding: Holds keys for a few frames, reports velocity and clip playback, then releases them --- |
+        -------------------------------------------------------------------------------------------------------*/
+        private IEnumerator Holding(System.Action<Sample> report, params KeyControl[] keys)
         {
             foreach (KeyControl key in keys)
                 Press(key);
             yield return Frames(5);
 
-            report(Motor.PlanarVelocity);
+            report(new Sample { Velocity = Motor.PlanarVelocity, Locomotion = Motor.LocomotionSpeed });
 
             foreach (KeyControl key in keys)
                 Release(key);
             yield return Frames(2);
+        }
+
+        /*--------------------------------------------------------------
+        | --- ToggleWalking: Presses and releases the walk toggle --- |
+        --------------------------------------------------------------*/
+        private IEnumerator ToggleWalking()
+        {
+            Press(m_keyboard.numpadMinusKey);
+            yield return null;
+            Release(m_keyboard.numpadMinusKey);
+            yield return null;
         }
 
         /*----------------------------------------------------------------------------
@@ -86,76 +108,81 @@ namespace PolyQuest.Tests
         /*---------------------------
         | --- Keyboard Movement --- |
         ---------------------------*/
-        /*-----------------------------------------------------------------------------------------------------------
-        | --- W_RunsForwardAtFullSpeed_AlongTheFacing: W moves the Player along its facing at the forward speed --- |
-        -----------------------------------------------------------------------------------------------------------*/
+        /*-------------------------------------------------------------------------------------------------------------------------
+        | --- W_RunsAtTheForwardSpeed_AlongTheFacing: W moves the Player along its facing at the forward speed, feet matched --- |
+        -------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Description("W moves the Player along its facing (not along world Z) at the forward speed.")]
-        public IEnumerator W_RunsForwardAtFullSpeed_AlongTheFacing()
+        [Description("W moves the Player along its facing (not along world Z) at the forward speed, with the run clip played fast enough to match.")]
+        public IEnumerator W_RunsAtTheForwardSpeed_AlongTheFacing()
         {
             m_rig.Build(facing: 90f);
             yield return Frames(kSettleFrames);
-            Vector3 velocity = Vector3.zero;
+            Sample forward = default;
 
-            yield return Holding(v => velocity = v, m_keyboard.wKey);
+            yield return Holding(v => forward = v, m_keyboard.wKey);
 
-            Assert.That(velocity.x, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "east, the way it faces");
-            Assert.That(velocity.z, Is.EqualTo(0f).Within(kSpeedTolerance));
+            Assert.That(forward.Velocity.x, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "east, the way it faces");
+            Assert.That(forward.Velocity.z, Is.EqualTo(0f).Within(kSpeedTolerance));
+            Assert.That(forward.Locomotion, Is.EqualTo(kForwardSpeed / kRunClipSpeed).Within(0.01f), "feet matched");
         }
 
-        /*-----------------------------------------------------------------------------------------------------
-        | --- S_BacksUpAtTheReducedSpeed_WithoutTurning: S moves the Player backward at the reduced speed --- |
-        -----------------------------------------------------------------------------------------------------*/
+        /*-----------------------------------------------------------------------------------------------------------------------------
+        | --- S_BackpedalsAtTheBackpedalSpeed_WithoutTurning: S backs the Player up at the backpedal speed, still facing forward --- |
+        -----------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Description("S moves the Player backward at the reduced speed without turning it around.")]
-        public IEnumerator S_BacksUpAtTheReducedSpeed_WithoutTurning()
+        [Description("S moves the Player backward at the backpedal speed without turning it around, with the walking-backwards clip matched.")]
+        public IEnumerator S_BackpedalsAtTheBackpedalSpeed_WithoutTurning()
         {
             m_rig.Build(facing: 0f);
             yield return Frames(kSettleFrames);
-            Vector3 velocity = Vector3.zero;
+            Sample back = default;
 
-            yield return Holding(v => velocity = v, m_keyboard.sKey);
+            yield return Holding(v => back = v, m_keyboard.sKey);
 
-            Assert.That(velocity.z, Is.EqualTo(-kReducedSpeed).Within(kSpeedTolerance));
+            Assert.That(back.Velocity.z, Is.EqualTo(-kBackpedalSpeed).Within(kSpeedTolerance));
+            Assert.That(back.Locomotion, Is.EqualTo(kBackpedalSpeed / kBackpedalClipSpeed).Within(0.01f), "feet matched");
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance), "still faces forward");
         }
 
-        /*------------------------------------------------------------------------------------------------
-        | --- A_StrafesLeftAtTheReducedSpeed_StillFacingForward: A strafes left at the reduced speed --- |
-        ------------------------------------------------------------------------------------------------*/
+        /*-----------------------------------------------------------------------------------------------------------------
+        | --- A_StrafesAtTheStrafeSpeed_StillFacingForward: A strafes left at the strafe speed, still facing forward --- |
+        -----------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Description("A strafes left at the reduced speed, still facing forward.")]
-        public IEnumerator A_StrafesLeftAtTheReducedSpeed_StillFacingForward()
+        [Description("A strafes left at the strafe speed, still facing forward, with the strafe clip matched.")]
+        public IEnumerator A_StrafesAtTheStrafeSpeed_StillFacingForward()
         {
             m_rig.Build(facing: 0f);
             yield return Frames(kSettleFrames);
-            Vector3 velocity = Vector3.zero;
+            Sample strafe = default;
 
-            yield return Holding(v => velocity = v, m_keyboard.aKey);
+            yield return Holding(v => strafe = v, m_keyboard.aKey);
 
-            Assert.That(velocity.x, Is.EqualTo(-kReducedSpeed).Within(kSpeedTolerance));
-            Assert.That(velocity.z, Is.EqualTo(0f).Within(kSpeedTolerance));
+            Assert.That(strafe.Velocity.x, Is.EqualTo(-kStrafeSpeed).Within(kSpeedTolerance));
+            Assert.That(strafe.Velocity.z, Is.EqualTo(0f).Within(kSpeedTolerance));
+            Assert.That(strafe.Locomotion, Is.EqualTo(kStrafeSpeed / kRunClipSpeed).Within(0.01f), "feet matched");
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
-        /*-----------------------------------------------------------------------------------------------------------------
-        | --- DiagonalsWithW_AreFullSpeed_DiagonalsWithS_AreReduced: W+A runs at full speed, S+D at the reduced speed --- |
-        -----------------------------------------------------------------------------------------------------------------*/
+        /*----------------------------------------------------------------------------------------------------------------------------------------
+        | --- DiagonalsWithW_RunForward_DiagonalsWithS_Backpedal: W diagonals move at the forward speed, S diagonals at the backpedal speed --- |
+        ----------------------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Description("A diagonal with W moves at the full forward speed; a diagonal with S at the reduced speed. Neither turns the Player.")]
-        public IEnumerator DiagonalsWithW_AreFullSpeed_DiagonalsWithS_AreReduced()
+        [Description("A diagonal with W moves at the forward speed and a diagonal with S at the backpedal speed, each with its diagonal clip matched. Neither turns the Player.")]
+        public IEnumerator DiagonalsWithW_RunForward_DiagonalsWithS_Backpedal()
         {
             m_rig.Build(facing: 0f);
             yield return Frames(kSettleFrames);
-            Vector3 forwardLeft = Vector3.zero, backRight = Vector3.zero;
+            Sample forwardLeft = default, backRight = default;
 
             yield return Holding(v => forwardLeft = v, m_keyboard.wKey, m_keyboard.aKey);
             yield return Holding(v => backRight = v, m_keyboard.sKey, m_keyboard.dKey);
 
-            Assert.That(forwardLeft.magnitude, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance));
-            Assert.That(forwardLeft.x < 0f && forwardLeft.z > 0f, Is.True, "forward-left");
-            Assert.That(backRight.magnitude, Is.EqualTo(kReducedSpeed).Within(kSpeedTolerance));
-            Assert.That(backRight.x > 0f && backRight.z < 0f, Is.True, "back-right");
+            Assert.That(forwardLeft.Velocity.magnitude, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance));
+            Assert.That(forwardLeft.Velocity.x < 0f && forwardLeft.Velocity.z > 0f, Is.True, "forward-left");
+            Assert.That(forwardLeft.Locomotion, Is.EqualTo(kForwardSpeed / kRunClipSpeed).Within(0.01f), "forward diagonal clip matched");
+            Assert.That(backRight.Velocity.magnitude, Is.EqualTo(kBackpedalSpeed).Within(kSpeedTolerance));
+            Assert.That(backRight.Velocity.x > 0f && backRight.Velocity.z < 0f, Is.True, "back-right");
+            Assert.That(backRight.Locomotion, Is.EqualTo(kBackpedalSpeed / kBackpedalClipSpeed).Within(0.01f), "back diagonal clip matched");
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
@@ -178,7 +205,7 @@ namespace PolyQuest.Tests
             yield return Frames(3);
             Vector3 afterS = Motor.PlanarVelocity;
 
-            Assert.That(whileS.z, Is.EqualTo(-kReducedSpeed).Within(kSpeedTolerance), "backs up while S is the last pressed");
+            Assert.That(whileS.z, Is.EqualTo(-kBackpedalSpeed).Within(kSpeedTolerance), "backs up while S is the last pressed");
             Assert.That(afterS.z, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "forward again once S is released");
         }
 
@@ -232,32 +259,32 @@ namespace PolyQuest.Tests
             Assert.That(moved.z, Is.GreaterThan(0f), "still went forward");
         }
 
-        /*-------------------------------------------------------------------------------------------------------
-        | --- Walking_ScalesEverySpeed: With walking toggled on, every speed is scaled by the walk fraction --- |
-        -------------------------------------------------------------------------------------------------------*/
+        /*---------------------------------------------------------------------------------------------------------------------------
+        | --- Walking_IsOneSpeedInEveryDirection: Walking moves at the walk speed every way, feet matched; toggling again runs --- |
+        ---------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
-        [Description("Toggling walking on scales both the forward and the reduced speeds by the Walk Speed Fraction; toggling again runs.")]
-        public IEnumerator Walking_ScalesEverySpeed()
+        [Description("With walking toggled on, forward, strafe, backward and diagonal all move at the one walk speed with the walk clips matched; toggling again runs.")]
+        public IEnumerator Walking_IsOneSpeedInEveryDirection()
         {
             m_rig.Build(facing: 0f);
             yield return Frames(kSettleFrames);
-            Vector3 forward = Vector3.zero, strafe = Vector3.zero, running = Vector3.zero;
+            Sample forward = default, strafe = default, back = default, diagonal = default, running = default;
 
-            Press(m_keyboard.numpadMinusKey);
-            yield return null;
-            Release(m_keyboard.numpadMinusKey);
-            yield return null;
+            yield return ToggleWalking();
             Assert.That(Motor.IsWalking, Is.True);
             yield return Holding(v => forward = v, m_keyboard.wKey);
             yield return Holding(v => strafe = v, m_keyboard.dKey);
-            Press(m_keyboard.numpadMinusKey);
-            yield return null;
-            Release(m_keyboard.numpadMinusKey);
+            yield return Holding(v => back = v, m_keyboard.sKey);
+            yield return Holding(v => diagonal = v, m_keyboard.sKey, m_keyboard.aKey);
+            yield return ToggleWalking();
             yield return Holding(v => running = v, m_keyboard.wKey);
 
-            Assert.That(forward.magnitude, Is.EqualTo(kForwardSpeed * kWalkSpeedFraction).Within(kSpeedTolerance));
-            Assert.That(strafe.magnitude, Is.EqualTo(kReducedSpeed * kWalkSpeedFraction).Within(kSpeedTolerance));
-            Assert.That(running.magnitude, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "toggled back to running");
+            foreach (Sample walking in new[] { forward, strafe, back, diagonal })
+            {
+                Assert.That(walking.Velocity.magnitude, Is.EqualTo(kWalkSpeed).Within(kSpeedTolerance));
+                Assert.That(walking.Locomotion, Is.EqualTo(kWalkSpeed / kWalkClipSpeed).Within(0.01f), "walk clips matched");
+            }
+            Assert.That(running.Velocity.magnitude, Is.EqualTo(kForwardSpeed).Within(kSpeedTolerance), "toggled back to running");
         }
 
         /*------------------------------------------------------------------------------------------------------

@@ -110,13 +110,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e0af115a00340a4b86ef5a86aefccfa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PolyQuest.Game::PolyQuest.Player.PlayerMotor
-  m_forwardSpeed: 5.66
-  m_reducedSpeed: 2.83
+  m_forwardSpeed: 5.31
+  m_strafeSpeed: 3.25
+  m_backpedalSpeed: 1.898
+  m_walkSpeed: 1.446
   m_turnSpeed: 180
-  m_walkSpeedFraction: 0.5
-  m_runClipSpeed: 5.66
-  m_runStrafeClipSpeed: 2.83
-  m_walkClipSpeed: 2.83
-  m_walkStrafeClipSpeed: 1.415
-  m_backpedalClipSpeed: 1.415
+  m_runClipSpeed: 3.795
+  m_strafeRunClipSpeed: 3.795
+  m_backpedalClipSpeed: 1.898
+  m_walkClipSpeed: 1.898
   m_gravity: -20
