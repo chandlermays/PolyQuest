@@ -21,6 +21,7 @@ MonoBehaviour:
   m_isStackable: 0
   m_category: 1
   m_itemPrice: 0
+  m_isSellable: 1
   m_targetEquipmentSlot: 6
   m_equipCondition:
     m_AND: []
@@ -30,5 +31,5 @@ MonoBehaviour:
   m_projectile: {fileID: 0}
   m_weaponAOC: {fileID: 0}
   m_baseDamage: 2
-  m_weaponRange: 2
+  m_weaponRange: 1
   m_isRightHanded: 1
