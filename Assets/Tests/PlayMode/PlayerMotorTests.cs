@@ -24,6 +24,8 @@ namespace PolyQuest.Tests
         private const float kRunClipSpeed = 3.795f;             // the clips' authored speeds
         private const float kBackpedalClipSpeed = 1.898f;
         private const float kWalkClipSpeed = 1.898f;
+        private const float kTurnSpeed = 180f;                  // Q/E, degrees per second
+        private const float kTurnClipRate = 90f;                // the turn clips' authored rate
         private const float kSpeedTolerance = 0.05f;
         private const float kAngleTolerance = 0.5f;
         private const int kSettleFrames = 10;                   // lets the Player land on the ground first
@@ -305,6 +307,58 @@ namespace PolyQuest.Tests
 
             Assert.That(Vector3.Distance(Motor.transform.position, start), Is.LessThan(0.01f));
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
+        }
+
+
+        /*---------------------------
+        | --- Turning in Place --- |
+        ---------------------------*/
+        /*----------------------------------------------------------------------------------------------------------------
+        | --- TurningInPlace_SetsTurn_LeftRightAndNone: Q sets Turn to -1, E to +1, and releasing sets it back to 0 --- |
+        ----------------------------------------------------------------------------------------------------------------*/
+        [UnityTest]
+        [Description("Turning in place sets Turn from the actual turn: -1 while Q turns the Player left, +1 while E turns it right, and 0 once it stops.")]
+        public IEnumerator TurningInPlace_SetsTurn_LeftRightAndNone()
+        {
+            m_rig.Build(facing: 0f);
+            yield return Frames(kSettleFrames);
+
+            Press(m_keyboard.qKey);
+            yield return Frames(3);
+            float whileQ = Motor.TurnDirection;
+            Release(m_keyboard.qKey);
+            yield return Frames(2);
+            float afterQ = Motor.TurnDirection;
+            Press(m_keyboard.eKey);
+            yield return Frames(3);
+            float whileE = Motor.TurnDirection;
+            Release(m_keyboard.eKey);
+            yield return Frames(2);
+
+            Assert.That(whileQ, Is.EqualTo(-1f), "turning left");
+            Assert.That(afterQ, Is.EqualTo(0f), "stopped");
+            Assert.That(whileE, Is.EqualTo(1f), "turning right");
+            Assert.That(Motor.TurnDirection, Is.EqualTo(0f), "stopped again");
+        }
+
+        /*---------------------------------------------------------------------------------------------------------------------------------------------
+        | --- TurningInPlace_PlaysTheTurnClipAtTheTurnRate: Turn playback is the turn speed over the clip's rate (180 / 90 = 2), back to 1 after --- |
+        ---------------------------------------------------------------------------------------------------------------------------------------------*/
+        [UnityTest]
+        [Description("While turning in place, the turn clip plays at the actual turn rate divided by its authored rate (180 / 90 = 2x); once the turn stops, playback is back to 1.")]
+        public IEnumerator TurningInPlace_PlaysTheTurnClipAtTheTurnRate()
+        {
+            m_rig.Build(facing: 0f);
+            yield return Frames(kSettleFrames);
+
+            Press(m_keyboard.eKey);
+            yield return Frames(3);
+            float whileTurning = Motor.TurnPlaybackSpeed;
+            Release(m_keyboard.eKey);
+            yield return Frames(2);
+
+            Assert.That(whileTurning, Is.EqualTo(kTurnSpeed / kTurnClipRate).Within(0.01f));
+            Assert.That(Motor.TurnPlaybackSpeed, Is.EqualTo(1f), "not turning");
         }
 
 

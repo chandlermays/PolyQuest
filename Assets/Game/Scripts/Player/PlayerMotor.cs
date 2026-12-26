@@ -22,6 +22,8 @@ namespace PolyQuest.Player
      *      - Feeds the Animator: Speed, IsWalking, MoveX/MoveY (direction) and LocomotionSpeed    *
      *        (clip playback matched to movement speed in all eight directions, so feet don't      *
      *        slide).                                                                              *
+     *      - Feeds the Animator the turn as well: Turn (-1 left, +1 right, 0 none) from the       *
+     *        actual turn, and TurnPlaybackSpeed matching the turn clip to the turn rate.          *
      *      - Teleports safely and saves its position and facing.                                  *
      * ------------------------------------------------------------------------------------------- */
     [RequireComponent(typeof(CharacterController))]
@@ -48,6 +50,8 @@ namespace PolyQuest.Player
         [SerializeField] private float m_backpedalClipSpeed = 1.898f;
         [Tooltip("Walk tree: every clip.")]
         [SerializeField] private float m_walkClipSpeed = 1.898f;
+        [Tooltip("The in-place turn clips' authored turn rate, in degrees per second.")]
+        [SerializeField] private float m_turnClipRate = 90f;
 
         [Header("Gravity")]
         [SerializeField] private float m_gravity = -20f;
@@ -61,6 +65,8 @@ namespace PolyQuest.Player
         private static readonly int kMoveY = Animator.StringToHash("MoveY");
         private static readonly int kIsWalking = Animator.StringToHash("IsWalking");
         private static readonly int kLocomotionSpeed = Animator.StringToHash("LocomotionSpeed");
+        private static readonly int kTurn = Animator.StringToHash("Turn");
+        private static readonly int kTurnPlaybackSpeed = Animator.StringToHash("TurnPlaybackSpeed");
 
         private CharacterController m_controller;
         private Animator m_animator;
@@ -71,6 +77,8 @@ namespace PolyQuest.Player
         private float m_verticalSpeed;
         private bool m_isWalking;
         private float m_locomotionSpeed = 1f;
+        private float m_turnDirection;                  // -1 turned left this frame, +1 right, 0 not turning
+        private float m_turnPlaybackSpeed = 1f;
 
         private Vector2 m_commandMove;
         private float m_commandTurn;
@@ -81,11 +89,13 @@ namespace PolyQuest.Player
         public bool IsGrounded => m_controller != null && m_controller.isGrounded;
         public Vector3 PlanarVelocity => m_planarVelocity;
         public float LocomotionSpeed => m_locomotionSpeed;     // clip playback rate for the current movement
+        public float TurnDirection => m_turnDirection;         // -1 left, +1 right, 0 not turning (this frame)
+        public float TurnPlaybackSpeed => m_turnPlaybackSpeed; // turn clip playback rate for the current turn
         public float TurnSpeed => m_turnSpeed;
 
-        /*-----------------------------------------------------------------
+        /*----------------------------------------------------------------
         | --- Awake: Called when the script instance is being loaded --- |
-        -----------------------------------------------------------------*/
+        ----------------------------------------------------------------*/
         private void Awake()
         {
             m_controller = GetComponent<CharacterController>();
@@ -93,9 +103,9 @@ namespace PolyQuest.Player
             m_health = GetComponent<HealthComponent>();
         }
 
-        /*--------------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------------
         | --- Drive: This frame's command: move (x strafe, y forward), degrees to turn, and the basis --- |
-        --------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------*/
         public void Drive(Vector2 move, float turnDegrees, float basisOffset)
         {
             m_commandMove = move;
@@ -103,14 +113,14 @@ namespace PolyQuest.Player
             m_commandBasisOffset = basisOffset;
         }
 
-        /*--------------------------------------------------------------
+        /*-------------------------------------------------------------
         | --- ToggleWalking: Switches between walking and running --- |
-        --------------------------------------------------------------*/
+        -------------------------------------------------------------*/
         public void ToggleWalking() => m_isWalking = !m_isWalking;
 
-        /*------------------------------------------
+        /*-----------------------------------------
         | --- Update: Called upon every frame --- |
-        ------------------------------------------*/
+        -----------------------------------------*/
         private void Update()
         {
             bool alive = m_health == null || !m_health.IsDead;
@@ -122,13 +132,14 @@ namespace PolyQuest.Player
             m_commandBasisOffset = 0f;
         }
 
-        /*-------------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------------
         | --- Tick: Turn, then move (x strafe, y forward) relative to the facing plus a basis offset --- |
-        -------------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------------*/
         private void Tick(Vector2 move, float turnDegrees, float basisOffset, float deltaTime)
         {
             if (!Mathf.Approximately(turnDegrees, 0f))
                 transform.Rotate(0f, turnDegrees, 0f);
+            UpdateTurn(turnDegrees, deltaTime);
 
             Vector2 direction = move.sqrMagnitude > 1f ? move.normalized : move;
             float speed = MoveSpeed(direction);
@@ -149,9 +160,9 @@ namespace PolyQuest.Player
             UpdateAnimator(speed);
         }
 
-        /*---------------------------------------------------------------------------------------------
+        /*--------------------------------------------------------------------------------------------
         | --- MoveSpeed: Forward, strafe or backpedal by direction; walking is one speed for all --- |
-        ---------------------------------------------------------------------------------------------*/
+        --------------------------------------------------------------------------------------------*/
         private float MoveSpeed(Vector2 direction)
         {
             if (direction.sqrMagnitude <= 0f)
@@ -164,9 +175,9 @@ namespace PolyQuest.Player
             return direction.y < 0f ? m_backpedalSpeed : m_strafeSpeed;
         }
 
-        /*----------------------------------------------------------------------------------------------------
+        /*---------------------------------------------------------------------------------------------------
         | --- ClipSpeed: The authored speed of the blend tree's clips for a direction, any of the eight --- |
-        ----------------------------------------------------------------------------------------------------*/
+        ---------------------------------------------------------------------------------------------------*/
         private float ClipSpeed(Vector2 direction)
         {
             if (direction.sqrMagnitude <= 0f)
@@ -182,9 +193,9 @@ namespace PolyQuest.Player
             return Mathf.Lerp(SlotClipSpeed(from), SlotClipSpeed(to), slot - Mathf.Floor(slot));
         }
 
-        /*--------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------
         | --- SlotClipSpeed: The authored speed of the clip in one of the eight direction slots --- |
-        --------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------*/
         private float SlotClipSpeed(int slot)
         {
             if (m_isWalking)
@@ -198,8 +209,21 @@ namespace PolyQuest.Player
         }
 
         /*--------------------------------------------------------------------------------------------------
-        | --- UpdateAnimator: Speed, IsWalking, direction, and playback matched to the movement speed --- |
+        | --- UpdateTurn: Which way the character actually turned this frame, and how fast vs the clip --- |
         --------------------------------------------------------------------------------------------------*/
+        private void UpdateTurn(float turnDegrees, float deltaTime)
+        {
+            bool turning = !Mathf.Approximately(turnDegrees, 0f) && deltaTime > 0f;
+            m_turnDirection = turning ? Mathf.Sign(turnDegrees) : 0f;
+
+            // The same idea as LocomotionSpeed: degrees per second turned / the clip's authored rate
+            float rate = turning ? Mathf.Abs(turnDegrees) / deltaTime : 0f;
+            m_turnPlaybackSpeed = turning ? rate / Mathf.Max(m_turnClipRate, kMinClipSpeed) : 1f;
+        }
+
+        /*-------------------------------------------------------------------------------------------------
+        | --- UpdateAnimator: Speed, IsWalking, direction, and playback matched to the movement speed --- |
+        -------------------------------------------------------------------------------------------------*/
         private void UpdateAnimator(float speed)
         {
             float clipSpeed = Mathf.Max(ClipSpeed(m_moveDirection), kMinClipSpeed);
@@ -214,11 +238,13 @@ namespace PolyQuest.Player
             m_animator.SetFloat(kMoveY, m_moveDirection.y);
 
             m_animator.SetFloat(kLocomotionSpeed, m_locomotionSpeed);
+            m_animator.SetFloat(kTurn, m_turnDirection);
+            m_animator.SetFloat(kTurnPlaybackSpeed, m_turnPlaybackSpeed);
         }
 
-        /*--------------------------------------------------------------------------------------------------
+        /*-------------------------------------------------------------------------------------------------
         | --- Teleport: Moves the Player without the CharacterController undoing it, and stops motion --- |
-        --------------------------------------------------------------------------------------------------*/
+        -------------------------------------------------------------------------------------------------*/
         public void Teleport(Vector3 position, float facing)
         {
             m_controller.enabled = false;
@@ -229,9 +255,9 @@ namespace PolyQuest.Player
             m_verticalSpeed = 0f;
         }
 
-        /*-----------------------------------------------------------------
+        /*----------------------------------------------------------------
         | --- CaptureState: Capture the Player's position and facing --- |
-        -----------------------------------------------------------------*/
+        ----------------------------------------------------------------*/
         public JToken CaptureState()
         {
             return new JObject
@@ -241,9 +267,9 @@ namespace PolyQuest.Player
             };
         }
 
-        /*------------------------------------------------------------------------------------------------
+        /*-----------------------------------------------------------------------------------------------
         | --- RestoreState: Restore position and facing; unreadable data leaves the Player in place --- |
-        ------------------------------------------------------------------------------------------------*/
+        -----------------------------------------------------------------------------------------------*/
         public void RestoreState(JToken state)
         {
             if (state is not JObject saved || !saved["position"].TryToVector3(out Vector3 position))
