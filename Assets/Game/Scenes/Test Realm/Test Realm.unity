@@ -5912,6 +5912,10 @@ PrefabInstance:
       propertyPath: m_uniqueIdentifier
       value: 20806587-38b7-429b-ba6e-60b6f142c92f
       objectReference: {fileID: 0}
+    - target: {fileID: 6426782802815633107, guid: 170a3f5c1078c7f458032145613f7980, type: 3}
+      propertyPath: m_startingWeapon
+      value: 
+      objectReference: {fileID: 11400000, guid: f640c2173d1c623468b49568be108f84, type: 2}
     - target: {fileID: 6901654401671978843, guid: 170a3f5c1078c7f458032145613f7980, type: 3}
       propertyPath: m_enemyTracker
       value: 
@@ -8127,7 +8131,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6866855087299853756, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -114.995384
+      value: -115.00002
       objectReference: {fileID: 0}
     - target: {fileID: 6963727198884903383, guid: 64108a73ea5b53444b50ea282104f068, type: 3}
       propertyPath: m_IsActive
