@@ -33,10 +33,7 @@ namespace PolyQuest.Tests
         {
             Time.captureDeltaTime = kFrameTime;
 
-            GameObject ground = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
-            ground.name = "Ground";
-            ground.transform.position = new Vector3(0f, -0.5f, 0f);       // top surface at y = 0
-            ground.transform.localScale = new Vector3(200f, 1f, 200f);
+            Box("Ground", new Vector3(0f, -0.5f, 0f), new Vector3(200f, 1f, 200f));      // top surface at y = 0
 
             Track(new GameObject("InputManager")).AddComponent<InputManager>();
             Guard = Track(new GameObject("InputGuard")).AddComponent<InputGuard>();
@@ -55,6 +52,18 @@ namespace PolyQuest.Tests
             camera.AddComponent<CinemachineOrbitalFollow>();
             Controls = camera.AddComponent<PlayerControls>();
             return this;
+        }
+
+        /*-------------------------------------------------------------------------------
+        | --- Box: A static box collider, centred and sized in world space (ledges) --- |
+        -------------------------------------------------------------------------------*/
+        public GameObject Box(string name, Vector3 centre, Vector3 size)
+        {
+            GameObject box = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            box.name = name;
+            box.transform.position = centre;
+            box.transform.localScale = size;
+            return box;
         }
 
         /*------------------------------------------------------------

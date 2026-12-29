@@ -74,9 +74,9 @@ namespace PolyQuest.Tests
                 yield return null;
         }
 
-        /*-------------------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------------------
         | --- Holding: Holds keys for a few frames, reports velocity and clip playback, then releases them --- |
-        -------------------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------------------*/
         private IEnumerator Holding(System.Action<Sample> report, params KeyControl[] keys)
         {
             foreach (KeyControl key in keys)
@@ -90,9 +90,9 @@ namespace PolyQuest.Tests
             yield return Frames(2);
         }
 
-        /*--------------------------------------------------------------
+        /*-------------------------------------------------------------
         | --- ToggleWalking: Presses and releases the walk toggle --- |
-        --------------------------------------------------------------*/
+        -------------------------------------------------------------*/
         private IEnumerator ToggleWalking()
         {
             Press(m_keyboard.numpadMinusKey);
@@ -110,9 +110,9 @@ namespace PolyQuest.Tests
         /*---------------------------
         | --- Keyboard Movement --- |
         ---------------------------*/
-        /*-------------------------------------------------------------------------------------------------------------------------
+        /*------------------------------------------------------------------------------------------------------------------------
         | --- W_RunsAtTheForwardSpeed_AlongTheFacing: W moves the Player along its facing at the forward speed, feet matched --- |
-        -------------------------------------------------------------------------------------------------------------------------*/
+        ------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("W moves the Player along its facing (not along world Z) at the forward speed, with the run clip played fast enough to match.")]
         public IEnumerator W_RunsAtTheForwardSpeed_AlongTheFacing()
@@ -128,9 +128,9 @@ namespace PolyQuest.Tests
             Assert.That(forward.Locomotion, Is.EqualTo(kForwardSpeed / kRunClipSpeed).Within(0.01f), "feet matched");
         }
 
-        /*-----------------------------------------------------------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------------------------------------------------
         | --- S_BackpedalsAtTheBackpedalSpeed_WithoutTurning: S backs the Player up at the backpedal speed, still facing forward --- |
-        -----------------------------------------------------------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("S moves the Player backward at the backpedal speed without turning it around, with the walking-backwards clip matched.")]
         public IEnumerator S_BackpedalsAtTheBackpedalSpeed_WithoutTurning()
@@ -146,9 +146,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance), "still faces forward");
         }
 
-        /*-----------------------------------------------------------------------------------------------------------------
+        /*----------------------------------------------------------------------------------------------------------------
         | --- A_StrafesAtTheStrafeSpeed_StillFacingForward: A strafes left at the strafe speed, still facing forward --- |
-        -----------------------------------------------------------------------------------------------------------------*/
+        ----------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("A strafes left at the strafe speed, still facing forward, with the strafe clip matched.")]
         public IEnumerator A_StrafesAtTheStrafeSpeed_StillFacingForward()
@@ -165,9 +165,9 @@ namespace PolyQuest.Tests
             Assert.That(FacingChange(0f), Is.EqualTo(0f).Within(kAngleTolerance));
         }
 
-        /*----------------------------------------------------------------------------------------------------------------------------------------
+        /*---------------------------------------------------------------------------------------------------------------------------------------
         | --- DiagonalsWithW_RunForward_DiagonalsWithS_Backpedal: W diagonals move at the forward speed, S diagonals at the backpedal speed --- |
-        ----------------------------------------------------------------------------------------------------------------------------------------*/
+        ---------------------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("A diagonal with W moves at the forward speed and a diagonal with S at the backpedal speed, each with its diagonal clip matched. Neither turns the Player.")]
         public IEnumerator DiagonalsWithW_RunForward_DiagonalsWithS_Backpedal()
@@ -261,9 +261,9 @@ namespace PolyQuest.Tests
             Assert.That(moved.z, Is.GreaterThan(0f), "still went forward");
         }
 
-        /*---------------------------------------------------------------------------------------------------------------------------
+        /*--------------------------------------------------------------------------------------------------------------------------
         | --- Walking_IsOneSpeedInEveryDirection: Walking moves at the walk speed every way, feet matched; toggling again runs --- |
-        ---------------------------------------------------------------------------------------------------------------------------*/
+        --------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("With walking toggled on, forward, strafe, backward and diagonal all move at the one walk speed with the walk clips matched; toggling again runs.")]
         public IEnumerator Walking_IsOneSpeedInEveryDirection()
@@ -310,12 +310,12 @@ namespace PolyQuest.Tests
         }
 
 
-        /*---------------------------
+        /*--------------------------
         | --- Turning in Place --- |
-        ---------------------------*/
-        /*----------------------------------------------------------------------------------------------------------------
+        --------------------------*/
+        /*---------------------------------------------------------------------------------------------------------------
         | --- TurningInPlace_SetsTurn_LeftRightAndNone: Q sets Turn to -1, E to +1, and releasing sets it back to 0 --- |
-        ----------------------------------------------------------------------------------------------------------------*/
+        ---------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("Turning in place sets Turn from the actual turn: -1 while Q turns the Player left, +1 while E turns it right, and 0 once it stops.")]
         public IEnumerator TurningInPlace_SetsTurn_LeftRightAndNone()
@@ -341,9 +341,9 @@ namespace PolyQuest.Tests
             Assert.That(Motor.TurnDirection, Is.EqualTo(0f), "stopped again");
         }
 
-        /*---------------------------------------------------------------------------------------------------------------------------------------------
+        /*--------------------------------------------------------------------------------------------------------------------------------------------
         | --- TurningInPlace_PlaysTheTurnClipAtTheTurnRate: Turn playback is the turn speed over the clip's rate (180 / 90 = 2), back to 1 after --- |
-        ---------------------------------------------------------------------------------------------------------------------------------------------*/
+        --------------------------------------------------------------------------------------------------------------------------------------------*/
         [UnityTest]
         [Description("While turning in place, the turn clip plays at the actual turn rate divided by its authored rate (180 / 90 = 2x); once the turn stops, playback is back to 1.")]
         public IEnumerator TurningInPlace_PlaysTheTurnClipAtTheTurnRate()

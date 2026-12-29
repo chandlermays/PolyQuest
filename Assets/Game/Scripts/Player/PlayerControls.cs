@@ -18,7 +18,7 @@ namespace PolyQuest.Player
      *       Sits on the Player Camera; the rules themselves live in PlayerControlRules.           *
      *                                                                                             *
      * Responsibilities:                                                                           *
-     *      - Reads the movement keys, Q/E, the walk toggle, both mouse buttons and mouse movement.*
+     *      - Reads movement keys, Q/E, Jump, the walk toggle, both mouse buttons and the mouse.   *
      *      - Runs them through PlayerControlRules each frame.                                     *
      *      - Commands the PlayerMotor and sets the CinemachineOrbitalFollow's angles.             *
      *      - Hides and locks the cursor while dragging, and puts it back where the drag started.  *
@@ -92,6 +92,8 @@ namespace PolyQuest.Player
             PolyQuestInputActions actions = InputManager.Instance.InputActions;
             if (actions.Gameplay.SetWalking.WasPressedThisFrame())
                 m_motor.ToggleWalking();
+            if (actions.Gameplay.Jump.WasPressedThisFrame())
+                m_motor.RequestJump();                          // a fresh press each jump: holding doesn't repeat
 
             m_rules.SetSettings(BuildSettings());
             PlayerControlRules.Result result = m_rules.Tick(new PlayerControlRules.Input

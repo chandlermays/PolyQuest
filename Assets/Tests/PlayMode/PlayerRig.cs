@@ -28,6 +28,7 @@ namespace PolyQuest.Tests
         public const string kSaveSlot = "__polyquest_playmode_test__";
 
         private const string kPlayerPrefab = "Assets/Game/Characters/Player/Player.prefab";
+        public const string kSlicePlayerPrefab = "Assets/Game/Characters/Player/New Player (Slice).prefab";
         private const string kSaveSystemPrefab = "Assets/Game/Core/Save System.prefab";
         private const string kInputManagerPrefab = "Assets/Game/Core/Input Manager.prefab";
         private const string kCurrentSaveKey = "CurrentSaveName";
@@ -40,6 +41,7 @@ namespace PolyQuest.Tests
 
         private readonly List<Object> m_created = new();
         private readonly bool m_hadSaveKey;
+        private readonly string m_playerPrefab;
         private readonly string m_previousSaveName;
 
         public GameObject Player { get; private set; }
@@ -64,11 +66,12 @@ namespace PolyQuest.Tests
         --------------------------------------------------------*/
         public static string AutoSavePath => PathFor(kSaveSlot + kAutoSaveSuffix);
 
-        /*---------------------------------------------------------------------------------------------------------------------
-        | --- PlayerRig: Builds a test world with the real Player, Save System and Input Manager on a throwaway save slot --- |
-        ---------------------------------------------------------------------------------------------------------------------*/
-        public PlayerRig()
+        /*------------------------------------------------------------------------------------------------------------------------------------------------
+        | --- PlayerRig: Builds a test world with the real Player (or another player prefab), Save System and Input Manager on a throwaway save slot --- |
+        ------------------------------------------------------------------------------------------------------------------------------------------------*/
+        public PlayerRig(string playerPrefab = kPlayerPrefab)
         {
+            m_playerPrefab = playerPrefab;
             Assert.That(kRegistryField, Is.Not.Null, "InventoryItem.m_itemRegistry was not found. Was it renamed?");
             kRegistryField.SetValue(null, null);            // force the real registry (built from Resources) on first use
             DestroyPersistentObjects();
@@ -103,7 +106,7 @@ namespace PolyQuest.Tests
             if (Player != null)
                 Object.DestroyImmediate(Player);
 
-            Player = Spawn(kPlayerPrefab);
+            Player = Spawn(m_playerPrefab);
             Stats = Require<BaseStats>();
             Experience = Require<Experience>();
             Health = Require<HealthComponent>();

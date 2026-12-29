@@ -19,6 +19,9 @@ namespace PolyQuest.Player
      *      - Turns only when told to (Q/E, steering, or turning to the camera).                   *
      *      - Moves relative to its facing, or to a basis offset from it (turning to the camera).  *
      *      - Keeps the character on the ground with gravity; does nothing once dead.              *
+     *      - Jumps on request, with a jump buffer (a press just before landing) and coyote time   *
+     *        (a press just after leaving an edge); moves in the air exactly as on the ground.     *
+     *      - Reports being airborne, and falling once airborne longer than the fall delay.        *
      *      - Feeds the Animator: Speed, IsWalking, MoveX/MoveY (direction) and LocomotionSpeed    *
      *        (clip playback matched to movement speed in all eight directions, so feet don't      *
      *        slide).                                                                              *
@@ -53,7 +56,15 @@ namespace PolyQuest.Player
         [Tooltip("The in-place turn clips' authored turn rate, in degrees per second.")]
         [SerializeField] private float m_turnClipRate = 90f;
 
-        [Header("Gravity")]
+        [Header("Jumping and Falling")]
+        [Tooltip("How high a jump rises, in metres.")]
+        [SerializeField] private float m_jumpHeight = 1.2f;
+        [Tooltip("Seconds a jump press is remembered before landing. 0 = off.")]
+        [SerializeField] private float m_jumpBuffer = 0.1f;
+        [Tooltip("Seconds after leaving an edge during which a jump still works. 0 = off.")]
+        [SerializeField] private float m_coyoteTime = 0.1f;
+        [Tooltip("Seconds airborne before the Player counts as falling (and the Fall clip plays), so curbs and steps don't trigger it.")]
+        [SerializeField] private float m_fallDelay = 0.2f;
         [SerializeField] private float m_gravity = -20f;
 
         private const float kGroundedStick = -2f;       // keeps the controller pressed onto slopes and steps
@@ -67,6 +78,9 @@ namespace PolyQuest.Player
         private static readonly int kLocomotionSpeed = Animator.StringToHash("LocomotionSpeed");
         private static readonly int kTurn = Animator.StringToHash("Turn");
         private static readonly int kTurnPlaybackSpeed = Animator.StringToHash("TurnPlaybackSpeed");
+        private static readonly int kJump = Animator.StringToHash("Jump");
+        private static readonly int kIsGrounded = Animator.StringToHash("IsGrounded");
+        private static readonly int kIsFalling = Animator.StringToHash("IsFalling");
 
         private CharacterController m_controller;
         private Animator m_animator;
@@ -80,13 +94,21 @@ namespace PolyQuest.Player
         private float m_turnDirection;                  // -1 turned left this frame, +1 right, 0 not turning
         private float m_turnPlaybackSpeed = 1f;
 
+        private bool m_isGrounded;
+        private bool m_jumpedThisFrame;
+        private float m_timeSinceJumpPressed = float.PositiveInfinity;
+        private float m_timeSinceGrounded = float.PositiveInfinity;
+        private float m_timeAirborne;
+
         private Vector2 m_commandMove;
         private float m_commandTurn;
         private float m_commandBasisOffset;
 
         public float Facing => transform.eulerAngles.y;
         public bool IsWalking => m_isWalking;
-        public bool IsGrounded => m_controller != null && m_controller.isGrounded;
+        public bool IsGrounded => m_isGrounded;
+        public bool IsAirborne => !m_isGrounded;                // off the ground: no attacks, casts or dodges
+        public bool IsFalling => !m_isGrounded && m_timeAirborne >= m_fallDelay;
         public Vector3 PlanarVelocity => m_planarVelocity;
         public float LocomotionSpeed => m_locomotionSpeed;     // clip playback rate for the current movement
         public float TurnDirection => m_turnDirection;         // -1 left, +1 right, 0 not turning (this frame)
@@ -118,12 +140,22 @@ namespace PolyQuest.Player
         -------------------------------------------------------------*/
         public void ToggleWalking() => m_isWalking = !m_isWalking;
 
+        /*-------------------------------------------------------------------------------------------------
+        | --- RequestJump: Space was pressed this frame; jumps now, or later within the buffer/coyote --- |
+        -------------------------------------------------------------------------------------------------*/
+        public void RequestJump()
+        {
+            m_timeSinceJumpPressed = 0f;
+        }
+
         /*-----------------------------------------
         | --- Update: Called upon every frame --- |
         -----------------------------------------*/
         private void Update()
         {
             bool alive = m_health == null || !m_health.IsDead;
+            if (!alive)
+                m_timeSinceJumpPressed = float.PositiveInfinity;    // the dead don't jump
             Tick(alive ? m_commandMove : Vector2.zero, alive ? m_commandTurn : 0f, m_commandBasisOffset, Time.deltaTime);
 
             // A command lasts one frame: nothing moves the Player once its controls stop sending
@@ -152,12 +184,48 @@ namespace PolyQuest.Player
             Vector3 relative = Quaternion.Euler(0f, basisOffset, 0f) * local;
             m_moveDirection = new Vector2(relative.x, relative.z);
 
-            m_verticalSpeed = m_controller.isGrounded && m_verticalSpeed < 0f
-                ? kGroundedStick
-                : m_verticalSpeed + m_gravity * deltaTime;
+            UpdateVertical(deltaTime);
 
-            m_controller.Move((m_planarVelocity + Vector3.up * m_verticalSpeed) * deltaTime);
+            CollisionFlags hits = m_controller.Move((m_planarVelocity + Vector3.up * m_verticalSpeed) * deltaTime);
+            if ((hits & CollisionFlags.Above) != 0 && m_verticalSpeed > 0f)
+                m_verticalSpeed = 0f;                           // bumped a ceiling: start falling
+
+            m_isGrounded = m_controller.isGrounded;
+            m_timeAirborne = m_isGrounded ? 0f : m_timeAirborne + deltaTime;
             UpdateAnimator(speed);
+        }
+
+        /*---------------------------------------------------------------------------------------------
+        | --- UpdateVertical: Jump if a recent press meets recent ground; otherwise stick or fall --- |
+        ---------------------------------------------------------------------------------------------*/
+        private void UpdateVertical(float deltaTime)
+        {
+            // Our own flag from last frame's move: the controller's stays stale after a Teleport,
+            // which would let a press right after one jump in mid-air
+            bool grounded = m_isGrounded;
+            m_timeSinceGrounded = grounded ? 0f : m_timeSinceGrounded + deltaTime;
+
+            // A press within the buffer, while on the ground or within coyote time of leaving it, jumps (never mid-rise)
+            bool pressed = m_timeSinceJumpPressed <= m_jumpBuffer;
+            bool onGround = m_timeSinceGrounded <= m_coyoteTime;
+            m_jumpedThisFrame = pressed && onGround && m_verticalSpeed <= 0f;
+
+            if (m_jumpedThisFrame)
+            {
+                m_verticalSpeed = Mathf.Sqrt(2f * m_jumpHeight * -m_gravity);
+                m_timeSinceJumpPressed = float.PositiveInfinity;    // one press, one jump
+                m_timeSinceGrounded = float.PositiveInfinity;       // no second jump from coyote time
+            }
+            else if (grounded && m_verticalSpeed < 0f)
+            {
+                m_verticalSpeed = kGroundedStick;
+            }
+            else
+            {
+                m_verticalSpeed += m_gravity * deltaTime;
+            }
+
+            m_timeSinceJumpPressed += deltaTime;
         }
 
         /*--------------------------------------------------------------------------------------------
@@ -240,6 +308,12 @@ namespace PolyQuest.Player
             m_animator.SetFloat(kLocomotionSpeed, m_locomotionSpeed);
             m_animator.SetFloat(kTurn, m_turnDirection);
             m_animator.SetFloat(kTurnPlaybackSpeed, m_turnPlaybackSpeed);
+
+            // Grounded is false on the takeoff frame itself, so Jump -> Land can't fire as the jump starts
+            if (m_jumpedThisFrame)
+                m_animator.SetTrigger(kJump);
+            m_animator.SetBool(kIsGrounded, m_isGrounded && !m_jumpedThisFrame);
+            m_animator.SetBool(kIsFalling, IsFalling);
         }
 
         /*-------------------------------------------------------------------------------------------------
@@ -253,6 +327,10 @@ namespace PolyQuest.Player
 
             m_planarVelocity = Vector3.zero;
             m_verticalSpeed = 0f;
+            m_isGrounded = false;
+            m_timeAirborne = 0f;
+            m_timeSinceGrounded = float.PositiveInfinity;
+            m_timeSinceJumpPressed = float.PositiveInfinity;
         }
 
         /*----------------------------------------------------------------

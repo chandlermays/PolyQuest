@@ -33,7 +33,7 @@ namespace PolyQuest.Input
         ---------------------------------------------------------------------*/
         private void OnEnable()
         {
-            InputActions.Enable();
+            InputActions?.Enable();
         }
 
         /*---------------------------------------------------------------------------
@@ -41,7 +41,7 @@ namespace PolyQuest.Input
         ---------------------------------------------------------------------------*/
         private void OnDisable()
         {
-            InputActions.Disable();
+            InputActions?.Disable();
         }
 
         /*--------------------------------------------------------------------
