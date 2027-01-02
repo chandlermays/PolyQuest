@@ -18,6 +18,8 @@ namespace PolyQuest.Components
      *      - Tracks current health and death state.                                               *
      *      - Handles taking damage, triggering death, and replenishing health.                    *
      *      - Raises events for health changes and hits.                                           *
+     *      - While an IEvasion on the entity is evading (a dodge), hits land but deal no damage,  *
+     *        raising OnEvaded instead of OnHit (so they don't count toward combat).               *
      *      - Grants experience to the instigator on death.                                        *
      *      - Supports saving and restoring health state.                                          *
      * ------------------------------------------------------------------------------------------- */
@@ -29,6 +31,7 @@ namespace PolyQuest.Components
         private bool m_isDead = false;
         public event Action OnHealthChanged;        // Event for when the Health changes
         public event Action<GameObject> OnHit;      // Event for when the Entity is hit
+        public event Action<GameObject> OnEvaded;   // Event for when a hit lands while evading (no damage)
         public event Action OnDeath;                // Event for when the Entity dies
 
         public float CurrentHealth => m_health;     // Returns the Current Health
@@ -149,6 +152,13 @@ namespace PolyQuest.Components
                     return;
             }
 
+            // A hit while evading (dodging) still lands, but deals nothing
+            if (TryGetComponent(out IEvasion evasion) && evasion.IsEvading)
+            {
+                OnEvaded?.Invoke(instigator);
+                return;
+            }
+
             m_health = Mathf.Max(m_health - damage, 0f);     // Health stops at 0
 
             OnHealthChanged?.Invoke();
@@ -185,7 +195,7 @@ namespace PolyQuest.Components
             OnHealthChanged?.Invoke();
         }
 
-        /*------------------------------------------------------------- 
+        /*-------------------------------------------------------------
         | --- HandleDeath: The Behavior when this Entity has Died --- |
         -------------------------------------------------------------*/
         private void HandleDeath()
@@ -200,7 +210,7 @@ namespace PolyQuest.Components
             OnDeath?.Invoke();
         }
 
-        /*---------------------------------------------------------- 
+        /*----------------------------------------------------------
         | --- ApplyDeathState: Apply the Death Animation State --- |
         ----------------------------------------------------------*/
         private void ApplyDeathState()

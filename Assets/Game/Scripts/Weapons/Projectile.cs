@@ -72,10 +72,14 @@ namespace PolyQuest.Combat
         --------------------------------------------------------------------------------------------------*/
         private Vector3 GetTargetAimPosition()
         {
+            // Aim at the center of the target's body: an enemy's CapsuleCollider, or the Player's CharacterController
             if (m_targetTransform.TryGetComponent<CapsuleCollider>(out var targetCollider))
             {
-                // Aim at the center of the target's collider
                 return targetCollider.bounds.center;
+            }
+            if (m_targetTransform.TryGetComponent<CharacterController>(out var controller))
+            {
+                return controller.bounds.center;
             }
             else
             {
@@ -84,7 +88,7 @@ namespace PolyQuest.Combat
             }
         }
 
-        /*------------------------------------------------------------------------------ 
+        /*------------------------------------------------------------------------------
         | --- OnTriggerEnter: Called when the Collider 'other' enters this trigger --- |
         ------------------------------------------------------------------------------*/
         private void OnTriggerEnter(Collider other)

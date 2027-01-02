@@ -62,17 +62,42 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8136770854238850487, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
+      insertIndex: 7
+      addedObject: {fileID: 8726256428649060213}
+    - targetCorrespondingSourceObject: {fileID: 8136770854238850487, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6521391630481318147}
     - targetCorrespondingSourceObject: {fileID: 8136770854238850487, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4374980418671044822}
+    - targetCorrespondingSourceObject: {fileID: 8136770854238850487, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7051270883384169124}
   m_SourcePrefab: {fileID: 100100000, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
+--- !u!4 &4045107242209286836 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2239257551105407532, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
+  m_PrefabInstance: {fileID: 2823875138963972248}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &6330924737084632367 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8136770854238850487, guid: dd9f6460b44b30f4eb6a8524e7bce577, type: 3}
   m_PrefabInstance: {fileID: 2823875138963972248}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8726256428649060213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6330924737084632367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6b86d7c2bf406a48ab9a680dc05a8f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PolyQuest.Game::PolyQuest.Player.EnduranceComponent
+  m_maxEndurance: 100
+  m_refillRate: 10
 --- !u!143 &6521391630481318147
 CharacterController:
   m_ObjectHideFlags: 0
@@ -120,4 +145,27 @@ MonoBehaviour:
   m_backpedalClipSpeed: 1.898
   m_walkClipSpeed: 1.898
   m_turnClipRate: 90
+  m_jumpHeight: 1.2
+  m_jumpBuffer: 0.1
+  m_coyoteTime: 0.1
+  m_fallDelay: 0.2
   m_gravity: -20
+  m_dodgeCost: 50
+  m_dodgeDistance: 4
+  m_dodgeDuration: 0.75
+  m_dodgeClipLength: 1.2
+  m_model: {fileID: 4045107242209286836}
+--- !u!114 &7051270883384169124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6330924737084632367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6b86d7c2bf406a48ab9a680dc05a8f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PolyQuest.Game::PolyQuest.Player.EnduranceComponent
+  m_maxEndurance: 100
+  m_refillRate: 10

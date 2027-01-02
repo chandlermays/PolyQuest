@@ -69,6 +69,7 @@ namespace PolyQuest.Tests
             m_playerRig?.Dispose();
             m_playerRig = null;
             m_rig.Dispose();
+            LogAssert.ignoreFailingMessages = false;            // global: never let it hide errors in later tests
             base.TearDown();
         }
 
